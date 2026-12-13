@@ -1,0 +1,3973 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ماجراهای بازرس کاداستر | عملیات میدانی حقوق ثبت — دکتر طیب کاظمی</title>
+
+  <!-- فونت استاندارد فارسی وزیرمتن -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Vazirmatn', 'Tahoma', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea, pre, code {
+      user-select: text;
+    }
+
+    html, body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      background-color: #0b1320;
+      color: #f8fafc;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    /* پس‌زمینه کلاسیک نقشه ثبتی برای صفحه ورود و کارنامه */
+    .rpg-backdrop {
+      background-color: #0a141f;
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(16, 185, 129, 0.14), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(245, 158, 11, 0.12), transparent 45%),
+        linear-gradient(rgba(16, 185, 129, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16, 185, 129, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    /* کارت کاغذ سند کلاسیک */
+    .parchment-card {
+      background: linear-gradient(180deg, #faf3e0 0%, #f1e3c0 100%);
+      color: #1e293b;
+      border: 2px solid #c7ad78;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(146, 108, 49, 0.15);
+    }
+
+    /* بوم تمام‌صفحه دنیای RPG */
+    #world-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* جوی‌استیک مجازی موبایل */
+    #joystick-zone {
+      touch-action: none;
+    }
+
+    .joystick-base {
+      background: radial-gradient(circle, rgba(15, 23, 42, 0.65) 0%, rgba(15, 23, 42, 0.88) 100%);
+      border: 2px solid rgba(52, 211, 153, 0.55);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5), inset 0 0 16px rgba(16, 185, 129, 0.2);
+    }
+
+    .joystick-knob {
+      background: radial-gradient(circle at 35% 35%, #fcd34d 0%, #d97706 100%);
+      border: 2px solid #fef3c7;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55);
+      will-change: transform;
+    }
+
+    /* دکمه تعاملی با افکت بازی */
+    .btn-arcade {
+      transition: transform 0.12s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .btn-arcade:active {
+      transform: translateY(2px) scale(0.97);
+    }
+
+    /* انیمیشن ضربان دکمه گفتگو */
+    @keyframes talkPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.7); }
+      50% { transform: scale(1.04); box-shadow: 0 0 0 14px rgba(251, 191, 36, 0); }
+    }
+    .interact-pulse {
+      animation: talkPulse 1.3s infinite;
+    }
+
+    /* انیمیشن نبض هشدار تایمر */
+    @keyframes timerAlert {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); }
+      50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+    }
+    .urgent-timer {
+      animation: timerAlert 0.9s infinite;
+    }
+
+    /* انیمیشن ظاهر شدن پنجره دیالوگ */
+    @keyframes dialogPop {
+      0% { opacity: 0; transform: translateY(18px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .dialog-enter {
+      animation: dialogPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* اسکرول‌بار شیک */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #10b981; }
+  </style>
+</head>
+
+<body class="rpg-backdrop flex flex-col min-h-screen">
+
+  <!-- ====================================================================== -->
+  <!-- هدر بالای صفحه (در صفحات ورود، کارنامه و پنل استاد نمایش داده می‌شود) -->
+  <!-- ====================================================================== -->
+  <header id="global-header" class="sticky top-0 z-20 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md px-3 py-2.5">
+    <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-800 border border-amber-400/60 flex items-center justify-center text-lg shadow shrink-0">
+          ⚖️
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-xs sm:text-sm font-black text-amber-300 truncate">ماجراهای بازرس کاداستر</h1>
+          <p class="text-[10px] sm:text-[11px] text-slate-400 truncate">حقوق ثبت اسناد و املاک — دکتر طیب کاظمی</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-sound-global" type="button" title="قطع/وصل صدا"
+          class="btn-arcade w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 hover:border-amber-400/60 text-amber-300 flex items-center justify-center text-sm">
+          🔊
+        </button>
+        <button id="btn-open-admin" type="button"
+          class="btn-arcade px-3 h-9 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/50 text-amber-300 text-xs font-black flex items-center gap-1.5">
+          <span>👨‍🏫</span>
+          <span>پنل استاد</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- صفحه ۱: باکس ورود کوتاه، صمیمی و پیش‌نمایش طنز (LOGIN SCREEN)         -->
+  <!-- ====================================================================== -->
+  <main id="screen-login" class="flex-1 w-full max-w-md mx-auto px-3 py-6 flex flex-col justify-center">
+    <div class="parchment-card rounded-3xl p-5 sm:p-6 space-y-4 relative overflow-hidden">
+      <!-- نوار طلایی تزئینی بالای کارت -->
+      <div class="absolute top-0 inset-x-0 h-1.5 bg-gradient-to-l from-emerald-700 via-amber-500 to-emerald-700"></div>
+
+      <!-- سلام و خوشامدگویی کوتاه و غیرخسته‌کننده -->
+      <div class="text-center space-y-2 pt-1">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-900 text-amber-300 text-[11px] font-black shadow">
+          <span>👨‍⚖️</span>
+          <span>کلاس حقوق ثبت — دکتر طیب کاظمی</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900">
+          سلام بچه‌ها! 👋
+        </h2>
+        <p id="login-witty-headline" class="text-xs sm:text-sm font-bold text-slate-700 leading-relaxed">
+          خوش اومدید به دنیای ثبتی استاد طیب کاظمی! بریم با هم چند تا پرونده ثبتی رو ردیف کنیم؛ خود استاد هم با کت‌وشلوار جلوی دفتر وکالتش منتظرتونه!
+        </p>
+      </div>
+
+      <!-- پیش‌نمایش خیلی کوتاه و جذاب -->
+      <div class="flex items-center justify-center gap-2 text-[11px] font-extrabold text-amber-950 bg-amber-900/10 border border-amber-900/15 rounded-xl py-2 px-3">
+        <span>🗺️ ۱۰ پرونده کوتاه</span>
+        <span>•</span>
+        <span>⚖️ مشاوره با دکتر کاظمی</span>
+        <span>•</span>
+        <span>🏆 نمره از ۲۰</span>
+      </div>
+
+      <!-- فرم کوتاه احراز هویت -->
+      <form id="login-form" class="space-y-3">
+        <div>
+          <label for="input-fullname" class="block text-xs font-extrabold text-slate-800 mb-1">
+            نام و نام خانوادگی
+          </label>
+          <input id="input-fullname" type="text" required autocomplete="name"
+            placeholder="مثلاً: محمدرضا حسینی"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 border-2 border-amber-900/25 text-slate-900 text-sm font-bold placeholder:text-slate-400 focus:outline-none focus:border-emerald-700 transition" />
+        </div>
+
+        <div>
+          <label for="input-studentid" class="block text-xs font-extrabold text-slate-800 mb-1">
+            شماره دانشجویی
+          </label>
+          <input id="input-studentid" type="text" inputmode="numeric" required
+            placeholder="مثلاً: 402123456"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white/95 border-2 border-amber-900/25 text-slate-900 text-sm font-bold tracking-wider text-left placeholder:text-right placeholder:text-slate-400 focus:outline-none focus:border-emerald-700 transition" dir="ltr" />
+        </div>
+
+        <button id="btn-start-game" type="submit"
+          class="btn-arcade w-full py-3.5 px-5 rounded-xl bg-gradient-to-l from-emerald-700 via-emerald-600 to-teal-700 hover:brightness-110 text-white font-black text-base shadow-xl border border-emerald-300/40 flex items-center justify-center gap-2">
+          <span>بزن بریم تو دنیای ثبتی!</span>
+          <span class="text-xl">🚀</span>
+        </button>
+
+        <p class="text-[10px] text-center text-amber-950/75 font-bold">
+          🔒 هر شماره دانشجویی یک‌بار اجازه شرکت دارد (نتیجه مستقیم در سامانه ثبت می‌شود).
+        </p>
+      </form>
+    </div>
+  </main>
+
+  <!-- ====================================================================== -->
+  <!-- صفحه ۲: دنیای تمام‌صفحه بازی RPG دو‌بعدی (WORLD ENGINE)                -->
+  <!-- ====================================================================== -->
+  <section id="screen-game" class="hidden fixed inset-0 z-30 bg-slate-950 overflow-hidden">
+    <!-- بوم اصلی دنیای دو‌بعدی -->
+    <canvas id="world-canvas"></canvas>
+
+    <!-- نوار HUD شناور بالای صفحه بازی -->
+    <div class="pointer-events-none absolute top-2.5 inset-x-2.5 z-20 flex items-start justify-between gap-2">
+      <!-- پنل وضعیت سمت راست بالا (پیشرفت، اعتبار/جان و مقصد بعدی) -->
+      <div class="pointer-events-auto flex flex-col gap-1.5 max-w-[58%]">
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-950/88 border border-emerald-500/45 shadow-xl backdrop-blur-sm">
+          <div class="text-xs font-black text-emerald-300 whitespace-nowrap">
+            📁 <span id="hud-progress">۰</span> / <span id="hud-total">۱۰</span>
+          </div>
+          <div class="h-4 w-px bg-slate-700"></div>
+          <div id="hud-lives" class="flex items-center gap-0.5 text-sm">🏅🏅🏅</div>
+        </div>
+        <div class="px-2.5 py-1 rounded-xl bg-slate-950/85 border border-slate-700/90 text-[10px] sm:text-[11px] font-bold text-amber-200 shadow-lg truncate">
+          🧭 <span id="hud-mission-guide">در حال مکان‌یابی مأموریت...</span>
+        </div>
+      </div>
+
+      <!-- ابزارهای گوشه چپ بالا + Minimap + تابلوی دفتر وکالت دکتر کاظمی -->
+      <div class="pointer-events-auto flex flex-col items-end gap-1.5">
+        <div class="flex items-center gap-1.5">
+          <button id="btn-sound-game" type="button" title="قطع/وصل صدا"
+            class="btn-arcade w-9 h-9 rounded-xl bg-slate-950/85 border border-slate-700 text-amber-300 flex items-center justify-center text-sm shadow-lg">
+            🔊
+          </button>
+          <button id="btn-minimap-guide" type="button" title="نمایش نام مأموریت بعدی"
+            class="btn-arcade px-2.5 h-9 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-[11px] font-black shadow-lg">
+            🎯 مقصد بعدی
+          </button>
+        </div>
+        <!-- بوم نقشه کوچک (Minimap) -->
+        <div class="rounded-xl overflow-hidden border-2 border-emerald-400/50 bg-slate-950/90 shadow-2xl">
+          <canvas id="minimap-canvas" width="126" height="100" class="block"></canvas>
+        </div>
+        <!-- پلاک گوشه کادر: دفتر وکالت دکتر کاظمی -->
+        <button id="btn-kazemi-corner" type="button" title="راهنمای رفتن به دفتر وکالت دکتر کاظمی"
+          class="btn-arcade px-2.5 py-1.5 rounded-xl bg-gradient-to-l from-slate-950 via-indigo-950 to-slate-950 border border-amber-400/75 text-amber-300 text-[10px] sm:text-[11px] font-black shadow-xl flex items-center gap-1.5">
+          <span>⚖️</span>
+          <span>دفتر وکالت دکتر کاظمی</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- بنر کوتاه خوشامدگویی زنده دکتر طیب کاظمی روی نقشه -->
+    <div id="kazemi-welcome-toast" class="hidden absolute top-28 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-md pointer-events-auto">
+      <div class="rounded-2xl bg-slate-950/95 border-2 border-amber-400/70 px-3.5 py-2.5 shadow-2xl flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-indigo-950 border border-amber-400 flex items-center justify-center text-xl shrink-0">
+          👨‍⚖️
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="text-[11px] font-black text-amber-300">دکتر طیب کاظمی (همه‌کاره دنیای ثبتی):</div>
+          <p id="kazemi-toast-text" class="text-[11px] text-slate-200 font-semibold leading-relaxed"></p>
+        </div>
+        <button id="btn-close-kazemi-toast" type="button" class="text-slate-400 hover:text-white text-sm font-bold px-1">✕</button>
+      </div>
+    </div>
+
+    <!-- بنر کوتاه راهنمای کنترل دسکتاپ (فقط در نمایشگرهای بزرگ) -->
+    <div class="hidden md:flex absolute bottom-3 left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full bg-slate-950/75 border border-slate-700/80 text-[11px] text-slate-300 gap-3 pointer-events-none">
+      <span>⌨️ حرکت: <strong class="text-amber-300">WASD / کلیدهای جهت‌نما</strong></span>
+      <span>•</span>
+      <span>گفتگو: <strong class="text-emerald-300">Space یا Enter</strong></span>
+    </div>
+
+    <!-- کنترل‌های لمسی پایین صفحه (جوی‌استیک + دکمه گفتگو) -->
+    <div id="joystick-zone" class="absolute left-4 bottom-5 z-20 w-32 h-32 flex items-center justify-center">
+      <div id="joystick-base" class="joystick-base w-28 h-28 rounded-full relative flex items-center justify-center">
+        <span class="absolute top-1.5 text-[10px] text-emerald-300/60">▲</span>
+        <span class="absolute bottom-1.5 text-[10px] text-emerald-300/60">▼</span>
+        <span class="absolute left-2 text-[10px] text-emerald-300/60">◀</span>
+        <span class="absolute right-2 text-[10px] text-emerald-300/60">▶</span>
+        <div id="joystick-knob" class="joystick-knob w-12 h-12 rounded-full flex items-center justify-center text-slate-950 font-black text-xs">
+          🧭
+        </div>
+      </div>
+    </div>
+
+    <!-- دکمه بزرگ تعامل و گفتگو (گوشه پایین راست برای شست راست) -->
+    <div class="absolute right-4 bottom-6 z-20 flex flex-col items-end gap-2">
+      <div id="nearby-npc-pill" class="hidden px-3 py-1 rounded-xl bg-slate-950/90 border border-amber-400/60 text-amber-200 text-xs font-black shadow-lg">
+        نزدیک به کاراکتر
+      </div>
+      <button id="btn-interact" type="button" disabled
+        class="btn-arcade px-5 py-4 rounded-2xl bg-slate-800/80 border-2 border-slate-600 text-slate-400 font-black text-sm shadow-2xl flex items-center gap-2 transition-all">
+        <span class="text-xl">💬</span>
+        <span id="btn-interact-text">به «!» نزدیک شوید</span>
+      </button>
+    </div>
+
+    <!-- ==================== مودال گفتگوی داستانی و مینی‌گیم بازرسی ==================== -->
+    <div id="inspection-modal" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4 overflow-y-auto">
+      <div class="dialog-enter w-full max-w-xl rounded-2xl bg-slate-900 border-2 border-amber-400/50 shadow-2xl overflow-hidden my-auto max-h-[94dvh] flex flex-col">
+
+        <!-- نوار بالای پنجره دیالوگ (مشخصات کاراکتر + تایمر ۶۰ ثانیه‌ای) -->
+        <div class="bg-slate-950 px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div id="dlg-avatar" class="w-11 h-11 rounded-xl bg-emerald-900/70 border border-amber-400/50 flex items-center justify-center text-2xl shrink-0">
+              👨‍🌾
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h3 id="dlg-npc-name" class="text-sm sm:text-base font-black text-amber-300 truncate">عمو مراد</h3>
+                <span id="dlg-zone-tag" class="px-2 py-0.5 rounded-md bg-slate-800 text-emerald-300 text-[10px] font-bold shrink-0">باغ</span>
+              </div>
+              <p id="dlg-npc-role" class="text-[11px] text-slate-400 truncate">متصرف باغ قدیمی</p>
+            </div>
+          </div>
+
+          <!-- تایمر ۶۰ ثانیه‌ای بازرسی -->
+          <div id="dlg-timer-box" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-600 text-amber-300 font-black text-sm shrink-0">
+            <span>⏱️</span>
+            <span id="dlg-timer-text">۶۰</span>
+          </div>
+        </div>
+
+        <!-- نوار پیشرفت تایمر -->
+        <div class="w-full h-1.5 bg-slate-800 shrink-0">
+          <div id="dlg-timer-bar" class="h-full bg-gradient-to-l from-emerald-400 to-amber-400 transition-all duration-1000 ease-linear" style="width:100%"></div>
+        </div>
+
+        <!-- بدنه قابل اسکرول دیالوگ -->
+        <div class="p-4 space-y-3.5 overflow-y-auto flex-1">
+          <!-- حباب گفتگوی طنز کاراکتر -->
+          <div class="parchment-card rounded-2xl p-3.5 sm:p-4 space-y-2">
+            <div class="flex items-center justify-between text-[11px] font-extrabold text-amber-900/80 border-b border-amber-900/15 pb-1.5">
+              <span id="dlg-case-title">عنوان پرونده</span>
+              <span id="dlg-plaque" class="font-bold">پلاک ثبتی</span>
+            </div>
+            <p id="dlg-dialogue" class="text-xs sm:text-sm font-bold text-slate-900 leading-7"></p>
+          </div>
+
+          <!-- بخش مینی‌گیم سبک میدانی -->
+          <div id="minigame-container" class="hidden rounded-2xl bg-slate-950 border border-emerald-500/40 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="minigame-title" class="text-xs font-black text-emerald-300">📏 ابزار میدانی بازرس</span>
+              <span id="minigame-badge" class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold">انجام دهید</span>
+            </div>
+            <div id="minigame-body"></div>
+          </div>
+
+          <!-- جعبه یافته میدانی پس از اتمام مینی‌گیم -->
+          <div id="dlg-clue-box" class="hidden rounded-xl bg-emerald-950/60 border border-emerald-400/40 p-2.5 text-xs text-emerald-200 font-bold leading-relaxed">
+            <span class="text-amber-300">🔎 گزارش ابزار بازرسی: </span>
+            <span id="dlg-clue-text"></span>
+          </div>
+
+          <!-- بخش ۴ گزینه صددرصد هم‌شکل، خنثی و بُرخورده (Fisher-Yates) -->
+          <div id="dlg-options-wrapper" class="space-y-2">
+            <p class="text-xs font-extrabold text-slate-300">
+              ⚖️ تصمیم قانونی شما به عنوان بازرس کاداستر چیست؟
+            </p>
+            <div id="dlg-options-list" class="grid grid-cols-1 gap-2"></div>
+          </div>
+
+          <!-- پنل نتیجه و بازخورد طنز پس از انتخاب گزینه -->
+          <div id="dlg-feedback" class="hidden rounded-2xl border-2 p-3.5 space-y-2">
+            <div class="flex items-start gap-2.5">
+              <span id="dlg-fb-emoji" class="text-2xl shrink-0">🎯</span>
+              <div class="space-y-1 flex-1">
+                <h4 id="dlg-fb-title" class="text-sm font-black"></h4>
+                <p id="dlg-fb-witty" class="text-xs font-bold leading-relaxed"></p>
+              </div>
+            </div>
+            <div class="rounded-xl bg-slate-950/60 border border-white/10 p-2.5 text-xs text-slate-200 leading-relaxed">
+              <span class="text-amber-300 font-black">📚 مستند جزوه دکتر طیب کاظمی: </span>
+              <span id="dlg-fb-legal"></span>
+            </div>
+            <div class="rounded-xl bg-indigo-950/70 border border-amber-400/35 px-3 py-2 flex items-center gap-2 text-[11px] text-amber-100">
+              <span class="text-base shrink-0">👨‍⚖️</span>
+              <span><strong class="text-amber-300">دکتر کاظمی: </strong><span id="dlg-fb-kazemi-note"></span></span>
+            </div>
+            <button id="btn-close-dialog" type="button"
+              class="btn-arcade w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-lg">
+              ادامه حرکت در نقشه ←
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== مودال اختصاصی دفتر وکالت دکتر طیب کاظمی ==================== -->
+    <div id="kazemi-office-modal" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4 overflow-y-auto">
+      <div class="dialog-enter w-full max-w-lg rounded-2xl bg-slate-900 border-2 border-amber-400/70 shadow-2xl overflow-hidden my-auto max-h-[92dvh] flex flex-col">
+        <!-- سرصفحه دفتر وکالت دکتر طیب کاظمی -->
+        <div class="bg-gradient-to-l from-indigo-950 via-slate-950 to-slate-950 px-4 py-3.5 border-b border-amber-400/35 flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-800 to-indigo-950 border-2 border-amber-400 flex items-center justify-center text-2xl shadow-lg shrink-0">
+              👨‍⚖️
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <h3 class="text-sm sm:text-base font-black text-amber-300">دکتر طیب کاظمی</h3>
+                <span class="px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-200 text-[10px] font-black">همه‌کاره دنیای ثبتی</span>
+              </div>
+              <p class="text-[11px] text-emerald-300 font-bold truncate">⚖️ دفتر وکالت دکتر کاظمی — مشاوره کوتاه و فوری</p>
+            </div>
+          </div>
+          <button id="btn-close-kazemi-x" type="button" class="text-slate-400 hover:text-white text-lg font-black px-2">✕</button>
+        </div>
+
+        <!-- بدنه گفتگو و سوال‌های آماده کوتاه -->
+        <div class="p-4 space-y-3.5 overflow-y-auto flex-1">
+          <div class="parchment-card rounded-2xl p-3.5 sm:p-4 space-y-1.5">
+            <div class="flex items-center justify-between text-[11px] font-black text-amber-900/80 border-b border-amber-900/15 pb-1">
+              <span>⚖️ پاسخ استاد روی میز دفتر وکالت</span>
+              <span id="kazemi-consult-badge" class="text-emerald-800">آنلاین و کت‌وشلواری!</span>
+            </div>
+            <p id="kazemi-answer-text" class="text-xs sm:text-sm font-bold text-slate-900 leading-7">
+              به به! خوش اومدی به دفتر وکالت من! چای که دم کشیده، جزوه هم دست خودمه؛ کل این شهر ثبتی از باغ عمو مراد تا اداره کل ثبت زیر نظر منه! هر سوال کوتاهی داری از لیست پایین بپرس تا سریع راهنماییت کنم.
+            </p>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-extrabold text-amber-300 flex items-center gap-1.5">
+              <span>💬</span>
+              <span>یه سوال کوتاه از دکتر طیب کاظمی بپرسید:</span>
+            </div>
+            <div id="kazemi-questions-list" class="grid grid-cols-1 gap-2"></div>
+          </div>
+
+          <button id="btn-leave-kazemi-office" type="button"
+            class="btn-arcade w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-lg">
+            مرسی استاد! برمی‌گردم سراغ پرونده‌ها 🧭
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- صفحه ۳: کارنامه نهایی و تحلیل سوتی‌های ثبتی (REPORT CARD)             -->
+  <!-- ====================================================================== -->
+  <section id="screen-report" class="hidden flex-1 w-full max-w-3xl mx-auto px-3 py-5 flex flex-col gap-4">
+    <div id="locked-banner" class="hidden rounded-2xl bg-amber-500/15 border border-amber-400/50 p-3.5 text-amber-200 text-xs sm:text-sm font-bold leading-relaxed">
+      🔒 بازرس گرامی! این شماره دانشجویی یا دستگاه قبلاً عملیات را انجام داده و در دفتر املاک قفل شده است. کارنامه ثبت‌شده شما در ادامه قابل مشاهده است.
+    </div>
+
+    <div class="parchment-card rounded-2xl p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-4 border-b-2 border-amber-900/20 pb-4 mb-4">
+        <div class="text-center sm:text-right space-y-1">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-800/15 text-emerald-950 text-[11px] font-black">
+            کارنامه رسمی عملیات میدانی کاداستر
+          </span>
+          <h2 id="report-student-name" class="text-xl font-black text-slate-900">نام دانشجو</h2>
+          <p class="text-xs font-bold text-slate-600">
+            شماره دانشجویی: <span id="report-student-id" class="font-mono text-slate-900"></span>
+          </p>
+          <div id="report-rank-badge" class="inline-block mt-1 px-3 py-1 rounded-lg bg-amber-500/25 border border-amber-800/35 text-amber-950 text-xs font-black">
+            لقب افتخاری
+          </div>
+        </div>
+
+        <div class="w-28 h-28 rounded-full bg-slate-900 border-4 border-amber-400 flex flex-col items-center justify-center shadow-xl shrink-0">
+          <span class="text-[10px] text-amber-300 font-bold">نمره نهایی</span>
+          <div id="report-score" class="text-3xl font-black text-white leading-none my-0.5">۲۰</div>
+          <span class="text-[11px] text-emerald-400 font-bold">از ۲۰</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 mb-4">
+        <div class="rounded-xl bg-emerald-800/10 border border-emerald-800/20 p-2.5 text-center">
+          <div id="report-correct" class="text-lg font-black text-emerald-900">۰</div>
+          <div class="text-[11px] font-bold text-slate-700">حکم صحیح</div>
+        </div>
+        <div class="rounded-xl bg-red-800/10 border border-red-800/20 p-2.5 text-center">
+          <div id="report-wrong" class="text-lg font-black text-red-900">۰</div>
+          <div class="text-[11px] font-bold text-slate-700">سوتی ثبتی</div>
+        </div>
+        <div class="rounded-xl bg-amber-800/10 border border-amber-800/20 p-2.5 text-center">
+          <div id="report-duration" class="text-lg font-black text-amber-950">۰۰:۰۰</div>
+          <div class="text-[11px] font-bold text-slate-700">مدت عملیات</div>
+        </div>
+      </div>
+
+      <div class="rounded-xl bg-slate-900 text-white p-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <div class="text-[10px] text-emerald-300 font-bold">کد رهگیری یکتای ثبت‌شده (جهت اسکرین‌شات و ارائه به استاد):</div>
+          <div id="report-tracking-code" class="font-mono text-base sm:text-lg font-black text-amber-300 tracking-widest mt-0.5" dir="ltr">
+            KAD-0000-XXXX
+          </div>
+        </div>
+        <button id="btn-copy-tracking" type="button"
+          class="btn-arcade px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold">
+          کپی کد 📋
+        </button>
+      </div>
+
+      <div class="mt-3 rounded-xl bg-amber-900/10 border border-dashed border-amber-900/35 p-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span class="text-2xl">👨‍⚖️</span>
+          <div>
+            <div class="text-xs font-black text-slate-900">تأیید نهایی دفتر وکالت دکتر طیب کاظمی</div>
+            <div id="report-kazemi-verdict" class="text-[11px] font-bold text-slate-700">همه‌کاره دنیای ثبتی کارنامه‌ات را امضا کرد!</div>
+          </div>
+        </div>
+        <span class="px-2.5 py-1 rounded-lg border-2 border-emerald-800/70 text-emerald-900 text-[10px] font-black -rotate-3 shrink-0">
+          مهر دکتر کاظمی ⚖️
+        </span>
+      </div>
+    </div>
+
+    <!-- کارنامه خطاها و سوتی‌های ثبتی -->
+    <div class="rounded-2xl bg-slate-900/95 border border-slate-700 p-4 sm:p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-black text-amber-300 flex items-center gap-2">
+          <span>🕵️‍♂️</span>
+          <span>کارنامه خطاها و سوتی‌های ثبتی شما</span>
+        </h3>
+        <span id="report-mistakes-count" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-red-500/20 text-red-300 border border-red-500/30">
+          ۰ مورد
+        </span>
+      </div>
+      <div id="report-mistakes-list" class="space-y-3"></div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- صفحه ۴: پنل اختصاصی مدیریت استاد (دکتر طیب کاظمی)                     -->
+  <!-- ====================================================================== -->
+  <section id="screen-admin" class="hidden flex-1 w-full max-w-4xl mx-auto px-3 py-5 flex flex-col gap-4">
+    <!-- ورود رمز استاد -->
+    <div id="admin-auth-box" class="max-w-md mx-auto w-full rounded-2xl bg-slate-900 border border-amber-500/40 p-6 shadow-2xl my-auto">
+      <div class="text-center mb-4">
+        <div class="text-4xl mb-2">🔐</div>
+        <h2 class="text-lg font-black text-amber-300">پنل مدیریت اختصاصی دکتر طیب کاظمی</h2>
+        <p class="text-xs text-slate-400 mt-1">
+          مشاهده لاگ زنده نمرات، تشخیص حاضرین/غایبین، خروجی اکسل و کد بک‌اند کلادفلر
+        </p>
+      </div>
+
+      <form id="admin-login-form" class="space-y-3">
+        <div>
+          <label for="admin-password-input" class="block text-xs font-bold text-slate-300 mb-1">رمز عبور استاد</label>
+          <input id="admin-password-input" type="password" required placeholder="رمز عبور را وارد کنید..."
+            class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-center font-mono focus:outline-none focus:border-amber-400" />
+          <p class="text-[11px] text-slate-400 mt-1.5 text-center">
+            رمز پیش‌فرض محیط تست: <code class="text-emerald-400 font-mono font-bold">kazemi1405</code>
+          </p>
+        </div>
+        <button type="submit"
+          class="btn-arcade w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm">
+          ورود به داشبورد استاد
+        </button>
+        <button type="button" id="btn-back-from-admin-auth"
+          class="btn-arcade w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs">
+          بازگشت به صفحه اصلی
+        </button>
+      </form>
+    </div>
+
+    <!-- داشبورد استاد -->
+    <div id="admin-dashboard" class="hidden flex flex-col gap-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-slate-900 border border-amber-500/30 p-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-amber-300">داشبورد نظارت میدانی — دکتر طیب کاظمی</h2>
+          <p id="admin-connection-status" class="text-xs text-emerald-400 mt-0.5">آماده</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-admin-refresh" type="button"
+            class="btn-arcade px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
+            بروزرسانی 🔄
+          </button>
+          <button id="btn-admin-exit" type="button"
+            class="btn-arcade px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+            خروج به بازی
+          </button>
+        </div>
+      </div>
+
+      <!-- تب‌های پنل -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <button data-admin-tab="logs" class="admin-tab-btn btn-arcade py-2.5 px-3 rounded-xl text-xs font-black bg-amber-400 text-slate-950">
+          📊 لاگ نمرات
+        </button>
+        <button data-admin-tab="attendance" class="admin-tab-btn btn-arcade py-2.5 px-3 rounded-xl text-xs font-black bg-slate-800 text-slate-300 border border-slate-700">
+          📋 حاضرین و غایبین
+        </button>
+        <button data-admin-tab="export" class="admin-tab-btn btn-arcade py-2.5 px-3 rounded-xl text-xs font-black bg-slate-800 text-slate-300 border border-slate-700">
+          📥 خروجی اکسل
+        </button>
+        <button data-admin-tab="cloudflare" class="admin-tab-btn btn-arcade py-2.5 px-3 rounded-xl text-xs font-black bg-slate-800 text-slate-300 border border-slate-700">
+          ☁️ کد کلادفلر (Worker)
+        </button>
+      </div>
+
+      <!-- تب ۱: لاگ زنده -->
+      <div id="admin-tab-logs" class="space-y-3">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <div class="rounded-xl bg-slate-900 border border-slate-700 p-3 text-center">
+            <div id="kpi-total" class="text-2xl font-black text-white">۰</div>
+            <div class="text-[11px] text-slate-400">کل شرکت‌کنندگان</div>
+          </div>
+          <div class="rounded-xl bg-slate-900 border border-slate-700 p-3 text-center">
+            <div id="kpi-avg" class="text-2xl font-black text-emerald-400">۰</div>
+            <div class="text-[11px] text-slate-400">میانگین از ۲۰</div>
+          </div>
+          <div class="rounded-xl bg-slate-900 border border-slate-700 p-3 text-center">
+            <div id="kpi-max" class="text-2xl font-black text-amber-300">۰</div>
+            <div class="text-[11px] text-slate-400">بالاترین نمره</div>
+          </div>
+          <div class="rounded-xl bg-slate-900 border border-slate-700 p-3 text-center">
+            <div id="kpi-mistakes" class="text-2xl font-black text-red-400">۰</div>
+            <div class="text-[11px] text-slate-400">مجموع سوتی‌ها</div>
+          </div>
+        </div>
+
+        <input id="admin-search-input" type="text" placeholder="جستجو بر اساس نام یا شماره دانشجویی..."
+          class="w-full px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-emerald-500" />
+
+        <div class="rounded-2xl bg-slate-900 border border-slate-700 overflow-x-auto">
+          <table class="w-full text-right text-xs">
+            <thead class="bg-slate-950 text-amber-300 border-b border-slate-700">
+              <tr>
+                <th class="p-3 whitespace-nowrap">نام و نام خانوادگی</th>
+                <th class="p-3 whitespace-nowrap">شماره دانشجویی</th>
+                <th class="p-3 whitespace-nowrap">نمره / ۲۰</th>
+                <th class="p-3 whitespace-nowrap">درست / غلط</th>
+                <th class="p-3 whitespace-nowrap">مدت</th>
+                <th class="p-3 whitespace-nowrap">زمان شروع</th>
+                <th class="p-3 whitespace-nowrap">عملیات</th>
+              </tr>
+            </thead>
+            <tbody id="admin-logs-tbody" class="divide-y divide-slate-800"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- تب ۲: حاضرین و غایبین -->
+      <div id="admin-tab-attendance" class="hidden space-y-4">
+        <div class="rounded-2xl bg-slate-900 border border-slate-700 p-4 space-y-3">
+          <h3 class="text-sm font-black text-amber-300">مقایسه هوشمند لیست کل کلاس با شرکت‌کنندگان</h3>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            شماره‌های دانشجویی کلاس را بچسبانید (هر خط یک شماره، یا به شکل <code class="text-emerald-300">شماره دانشجویی, نام</code>) یا فایل متنی/CSV بارگذاری کنید:
+          </p>
+          <textarea id="roster-textarea" rows="5"
+            placeholder="401100201, علی رضایی&#10;401100202, مریم کریمی&#10;401100203, حسین نادری"
+            class="w-full p-3 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-100 font-mono focus:outline-none focus:border-emerald-500"></textarea>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-compare-roster" type="button"
+              class="btn-arcade px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">
+              تحلیل حاضرین و غایبین 🔍
+            </button>
+            <label class="btn-arcade px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs font-bold cursor-pointer">
+              آپلود فایل لیست (.txt / .csv) 📂
+              <input id="roster-file-input" type="file" accept=".txt,.csv" class="hidden" />
+            </label>
+            <button id="btn-load-sample-roster" type="button"
+              class="btn-arcade px-3 py-2.5 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">
+              نمونه تستی
+            </button>
+          </div>
+        </div>
+
+        <div id="attendance-result-box" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-emerald-950/40 border border-emerald-500/40 p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-sm font-black text-emerald-300">✅ حاضرین (بازی کرده‌اند)</h4>
+              <span id="present-count-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/25 text-emerald-200 text-xs font-black">۰</span>
+            </div>
+            <ul id="present-list" class="space-y-2 text-xs max-h-72 overflow-y-auto"></ul>
+          </div>
+
+          <div class="rounded-2xl bg-red-950/40 border border-red-500/40 p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-sm font-black text-red-300">❌ غایبین (هنوز نیامده‌اند)</h4>
+              <span id="absent-count-badge" class="px-2.5 py-0.5 rounded-full bg-red-500/25 text-red-200 text-xs font-black">۰</span>
+            </div>
+            <ul id="absent-list" class="space-y-2 text-xs max-h-72 overflow-y-auto"></ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- تب ۳: خروجی اکسل -->
+      <div id="admin-tab-export" class="hidden space-y-3">
+        <div class="rounded-2xl bg-slate-900 border border-slate-700 p-5 text-center space-y-4">
+          <div class="text-4xl">📊</div>
+          <h3 class="text-base font-black text-amber-300">دریافت گزارش کامل اکسل (UTF-8 BOM CSV فارسی)</h3>
+          <p class="text-xs text-slate-300 max-w-lg mx-auto leading-relaxed">
+            شامل شماره دانشجویی، نام، وضعیت حضور (حاضر/غایب)، نمره نهایی از ۲۰، تعداد درست و غلط، زمان ورود و پایان، مدت زمان، کد رهگیری و شرح دقیق سوتی‌ها.
+          </p>
+          <button id="btn-export-csv" type="button"
+            class="btn-arcade px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm shadow-lg">
+            دانلود فایل اکسل کل گزارش‌ها 📥
+          </button>
+        </div>
+      </div>
+
+      <!-- تب ۴: کد Cloudflare Worker + KV -->
+      <div id="admin-tab-cloudflare" class="hidden space-y-4">
+        <div class="rounded-2xl bg-slate-900 border border-amber-500/40 p-4 space-y-3">
+          <h3 class="text-sm sm:text-base font-black text-amber-300">☁️ راهنمای گام‌به‌گام استقرار روی Cloudflare Workers + KV</h3>
+          <ol class="list-decimal list-inside space-y-2 text-xs text-slate-200 leading-6">
+            <li>در داشبورد Cloudflare از بخش <strong>Storage &amp; Databases &gt; Workers KV</strong> یک Namespace جدید با نام <code class="text-emerald-300 font-mono">KADASTRE_KV</code> بسازید.</li>
+            <li>یک Worker جدید در بخش <strong>Workers &amp; Pages</strong> ایجاد کنید و در <strong>Settings &gt; Bindings</strong> اتصال KV با نام دقیق <code class="text-emerald-300 font-mono">KADASTRE_KV</code> اضافه کنید.</li>
+            <li>در <strong>Settings &gt; Variables and Secrets</strong> متغیر محرمانه <code class="text-emerald-300 font-mono">ADMIN_PASSWORD</code> را با رمز دلخواه خود تنظیم نمایید.</li>
+            <li>کد <code class="text-emerald-300 font-mono">worker.js</code> زیر را در ویرایشگر Worker قرار داده و Deploy کنید.</li>
+            <li>اگر فایل HTML روی Cloudflare Pages میزبانی می‌شود، مقدار ثابت <code class="text-emerald-300 font-mono">WORKER_API_BASE</code> در ابتدای اسکریپت HTML را برابر آدرس Worker خودتان بگذارید.</li>
+          </ol>
+        </div>
+
+        <div class="rounded-2xl bg-slate-950 border border-slate-700 overflow-hidden">
+          <div class="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-700">
+            <span class="text-xs font-mono font-bold text-emerald-400">worker.js (Cloudflare Worker + KV)</span>
+            <button id="btn-copy-worker" type="button"
+              class="btn-arcade px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black">
+              کپی کد Worker 📋
+            </button>
+          </div>
+          <pre id="worker-code-display" dir="ltr" class="p-4 text-[11px] font-mono text-emerald-200 overflow-x-auto max-h-96 leading-relaxed"></pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- فوتر طنزآمیز عمومی                                                     -->
+  <!-- ====================================================================== -->
+  <footer id="global-footer" class="mt-auto border-t border-slate-800/90 bg-slate-950/90 py-3 px-4 text-center">
+    <p class="text-[11px] sm:text-xs text-slate-400 leading-relaxed">
+      ⚖️ طراحی شده با چاشنی <span class="text-amber-300 font-bold">ماده ۲۲ و قانون الزام ۱۴۰۳</span> توسط <span class="text-emerald-400 font-bold">دکتر طیب کاظمی</span> — هرگونه جابه‌جایی میخ تحدید حدود و قولنامه‌نویسی زیرمیزی پیگرد ثبتی دارد!
+    </p>
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- مودال پیام سفارشی (جایگزین alert/confirm)                               -->
+  <!-- ====================================================================== -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-amber-400/40 p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-title" class="text-base font-black text-amber-300">پیام سامانه ثبت</h3>
+        <button id="modal-close-x" type="button" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+      <div id="modal-body" class="text-xs sm:text-sm text-slate-200 leading-relaxed max-h-[60vh] overflow-y-auto"></div>
+      <div class="flex justify-end pt-2">
+        <button id="modal-ok-btn" type="button"
+          class="btn-arcade px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black">
+          متوجه شدم
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- اسکریپت جامع موتور RPG، نقشه ۴ منطقه‌ای، مینی‌گیم‌ها، صدا و کلادفلر     -->
+  <!-- ====================================================================== -->
+  <script>
+    'use strict';
+
+    /**
+     * تنظیمات اتصال به بک‌اند Cloudflare Worker
+     * اگر HTML از دامنه‌ای جدا از Worker اجرا می‌شود، نشانی کامل Worker را اینجا وارد کنید.
+     */
+    const WORKER_API_BASE = '';
+    const DEFAULT_DEMO_ADMIN_PASS = 'kazemi1405';
+    const LOCAL_LOCK_STORAGE_KEY = 'cadastre_rpg_lock_record_v2';
+    const LOCAL_DB_STORAGE_KEY = 'cadastre_rpg_demo_db_v2';
+    const MISSIONS_PER_RUN = 10;
+    const SECONDS_PER_MISSION = 60;
+    const MAX_LIVES = 3;
+
+    const WORLD_W = 2000;
+    const WORLD_H = 1600;
+
+    // ============================================================================
+    // ابزارهای کمکی، اعداد فارسی و تصادفی‌سازی واقعی کریپتوگرافیک (Fisher-Yates)
+    // ============================================================================
+    function secureRandomFloat() {
+      try {
+        if (window.crypto && window.crypto.getRandomValues) {
+          const arr = new Uint32Array(1);
+          window.crypto.getRandomValues(arr);
+          return arr[0] / 4294967296;
+        }
+      } catch (e) {
+        // بازگشت به Math.random در صورت محدودیت مرورگر
+      }
+      return Math.random();
+    }
+
+    function fisherYatesShuffle(items) {
+      const arr = items.slice();
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(secureRandomFloat() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+      }
+      return arr;
+    }
+
+    function toFa(val) {
+      const faDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+      return String(val ?? '').replace(/\d/g, d => faDigits[Number(d)]);
+    }
+
+    function normalizeDigits(str) {
+      return String(str ?? '')
+        .replace(/[۰-۹]/g, ch => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(ch)))
+        .replace(/[٠-٩]/g, ch => String('٠١٢٣٤٥٦٧٨٩'.indexOf(ch)));
+    }
+
+    function formatDuration(sec) {
+      const s = Math.max(0, Math.round(Number(sec || 0)));
+      const mm = String(Math.floor(s / 60)).padStart(2, '0');
+      const ss = String(s % 60).padStart(2, '0');
+      return `${mm}:${ss}`;
+    }
+
+    function formatDateTimeFa(iso) {
+      if (!iso) return '—';
+      try {
+        return new Intl.DateTimeFormat('fa-IR', {
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        }).format(new Date(iso));
+      } catch {
+        return String(iso).slice(0, 16).replace('T', ' ');
+      }
+    }
+
+    function generateTrackingCode(studentId) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let rand = '';
+      for (let i = 0; i < 4; i++) {
+        rand += chars[Math.floor(secureRandomFloat() * chars.length)];
+      }
+      return `KAD-${String(studentId).slice(-4).padStart(4, '0')}-${rand}`;
+    }
+
+    function getDeviceHash() {
+      try {
+        const key = 'cadastre_rpg_device_uid_v2';
+        let uid = localStorage.getItem(key);
+        if (!uid) {
+          uid = 'DEV-' + Math.floor(secureRandomFloat() * 1e9).toString(36) + '-' + Date.now().toString(36);
+          localStorage.setItem(key, uid);
+        }
+        return uid;
+      } catch {
+        return 'DEV-SESSION';
+      }
+    }
+
+    function copyTextSafe(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch {
+        return false;
+      }
+    }
+
+    // مودال پیام سفارشی (بدون استفاده از alert/confirm)
+    function showModal(title, htmlContent) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = htmlContent;
+      document.getElementById('custom-modal').classList.remove('hidden');
+    }
+
+    function hideModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    // جابه‌جایی بین صفحات
+    function showScreen(screenId) {
+      ['screen-login', 'screen-game', 'screen-report', 'screen-admin'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== screenId);
+      });
+      const isGame = screenId === 'screen-game';
+      document.getElementById('global-header').classList.toggle('hidden', isGame);
+      document.getElementById('global-footer').classList.toggle('hidden', isGame);
+      if (isGame) {
+        resizeWorldCanvas();
+      }
+    }
+
+    // ============================================================================
+    // موتور افکت صوتی سبک با Web Audio API (بدون نیاز به فایل صوتی خارجی)
+    // ============================================================================
+    const SFX = {
+      enabled: true,
+      ctx: null,
+      init() {
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch {
+          // نادیده گرفتن در صورت محدودیت صوتی
+        }
+      },
+      tone(freq, duration, type = 'sine', vol = 0.08, delay = 0) {
+        if (!this.enabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch {
+          // خطای صوتی مانع ادامه بازی نشود
+        }
+      },
+      playOpenDialog() {
+        this.tone(420, 0.08, 'triangle', 0.07, 0);
+        this.tone(620, 0.1, 'triangle', 0.07, 0.07);
+      },
+      playMiniGameDone() {
+        this.tone(520, 0.08, 'sine', 0.08, 0);
+        this.tone(780, 0.14, 'sine', 0.08, 0.08);
+      },
+      playTick() {
+        this.tone(880, 0.04, 'square', 0.04, 0);
+      },
+      playResult(isCorrect) {
+        if (isCorrect) {
+          this.tone(523, 0.1, 'triangle', 0.09, 0);
+          this.tone(659, 0.1, 'triangle', 0.09, 0.09);
+          this.tone(784, 0.18, 'triangle', 0.09, 0.18);
+        } else {
+          this.tone(240, 0.14, 'sawtooth', 0.08, 0);
+          this.tone(170, 0.22, 'sawtooth', 0.08, 0.12);
+        }
+      }
+    };
+
+    // ============================================================================
+    // کلاینت ارتباط با Cloudflare Worker + حالت پشتیبان محلی (LocalStorage)
+    // ============================================================================
+    const ApiClient = {
+      adminPassword: '',
+      readDemoDb() {
+        try {
+          const raw = localStorage.getItem(LOCAL_DB_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      },
+      writeDemoDb(list) {
+        try {
+          localStorage.setItem(LOCAL_DB_STORAGE_KEY, JSON.stringify(list));
+        } catch {
+          // نادیده گرفتن محدودیت حافظه
+        }
+      },
+      async startSession(studentId, fullName) {
+        const deviceHash = getDeviceHash();
+
+        // بررسی قفل دستگاه در مرورگر
+        try {
+          const localLock = localStorage.getItem(LOCAL_LOCK_STORAGE_KEY);
+          if (localLock) {
+            const parsed = JSON.parse(localLock);
+            if (parsed && parsed.studentId) {
+              return { locked: true, record: parsed };
+            }
+          }
+        } catch {
+          // ادامه
+        }
+
+        // تلاش برای ارتباط با سرور کلادفلر در صورت تنظیم WORKER_API_BASE
+        if (WORKER_API_BASE) {
+          try {
+            const res = await fetch(`${WORKER_API_BASE}/api/start`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ studentId, fullName, deviceHash })
+            });
+            if (res.ok) {
+              const data = await res.json();
+              if (data.locked && data.record) {
+                try { localStorage.setItem(LOCAL_LOCK_STORAGE_KEY, JSON.stringify(data.record)); } catch {}
+              }
+              return data;
+            }
+          } catch {
+            // افتادن روی حالت محلی
+          }
+        }
+
+        // حالت محلی (پیش‌نمایش / آفلاین)
+        const db = this.readDemoDb();
+        const existing = db.find(r => String(r.studentId) === String(studentId));
+        if (existing) {
+          try { localStorage.setItem(LOCAL_LOCK_STORAGE_KEY, JSON.stringify(existing)); } catch {}
+          return { locked: true, record: existing };
+        }
+
+        const record = {
+          studentId,
+          fullName,
+          deviceHash,
+          status: 'in_progress',
+          startedAt: new Date().toISOString(),
+          completedAt: null,
+          durationSec: 0,
+          score: 0,
+          correctCount: 0,
+          wrongCount: 0,
+          totalQuestions: MISSIONS_PER_RUN,
+          trackingCode: generateTrackingCode(studentId),
+          mistakes: []
+        };
+        db.unshift(record);
+        this.writeDemoDb(db);
+        return { locked: false, record };
+      },
+
+      async submitSession(finalRecord) {
+        try {
+          localStorage.setItem(LOCAL_LOCK_STORAGE_KEY, JSON.stringify(finalRecord));
+        } catch {}
+
+        if (WORKER_API_BASE) {
+          try {
+            await fetch(`${WORKER_API_BASE}/api/submit`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(finalRecord)
+            });
+          } catch {
+            // ذخیره محلی به عنوان پشتیبان
+          }
+        }
+
+        const db = this.readDemoDb();
+        const idx = db.findIndex(r => String(r.studentId) === String(finalRecord.studentId));
+        const saved = { ...finalRecord, status: 'completed' };
+        if (idx >= 0) db[idx] = saved;
+        else db.unshift(saved);
+        this.writeDemoDb(db);
+        return { ok: true, record: saved };
+      },
+
+      async fetchAdminRecords(password) {
+        if (WORKER_API_BASE) {
+          try {
+            const res = await fetch(`${WORKER_API_BASE}/api/admin/records`, {
+              method: 'GET',
+              headers: { 'X-Admin-Password': password }
+            });
+            if (res.status === 401) throw new Error('unauthorized');
+            if (res.ok) {
+              this.adminPassword = password;
+              const data = await res.json();
+              return { records: data.records || [], demoMode: false };
+            }
+          } catch (err) {
+            if (err.message === 'unauthorized') throw err;
+          }
+        }
+
+        if (password !== DEFAULT_DEMO_ADMIN_PASS) {
+          throw new Error('unauthorized');
+        }
+        this.adminPassword = password;
+        return { records: this.readDemoDb(), demoMode: true };
+      },
+
+      async unlockStudent(studentId) {
+        if (WORKER_API_BASE) {
+          try {
+            await fetch(`${WORKER_API_BASE}/api/admin/unlock`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-Admin-Password': this.adminPassword
+              },
+              body: JSON.stringify({ studentId })
+            });
+          } catch {}
+        }
+
+        const db = this.readDemoDb().filter(r => String(r.studentId) !== String(studentId));
+        this.writeDemoDb(db);
+        try {
+          const lockRaw = localStorage.getItem(LOCAL_LOCK_STORAGE_KEY);
+          if (lockRaw && JSON.parse(lockRaw).studentId === studentId) {
+            localStorage.removeItem(LOCAL_LOCK_STORAGE_KEY);
+          }
+        } catch {}
+      }
+    };
+
+    // ============================================================================
+    // جملات طنزآمیز صدر، واکنش‌ها و ماژول اختصاصی دکتر طیب کاظمی
+    // ============================================================================
+    const WITTY_HEADLINES = [
+      'خوش اومدید به کلاس و دنیای ثبتی استاد طیب کاظمی! بریم با هم چند تا پرونده ثبتی رو ردیف کنیم؛ خود استاد هم با کت‌وشلوار جلوی دفتر وکالتش منتظرتونه!',
+      'خوش اومدید به امتحانِ بی‌استرس و طنز دکتر طیب کاظمی! بریم وسط مزرعه و اداره ثبت، بدون سوتی کارهای ثبتی رو جمع کنیم!',
+      'بریم با هم تو دنیای ثبتی دکتر طیب کاظمی! مراقب دیوار همسایه‌ها و قولنامه‌های زیرمیزی باشید؛ هر جا گیر کردید سر بزنید به دفتر وکالت استاد!'
+    ];
+
+    const KAZEMI_MODULE = {
+      name: 'دکتر طیب کاظمی',
+      role: 'وکیل، مدرس حقوق ثبت و همه‌کاره این شهر!',
+      officeTitle: 'دفتر وکالت دکتر کاظمی',
+      x: 828,
+      y: 658,
+      consultedCount: 0,
+      idleChatter: [
+        'سوالی داری بیا دفتر وکالت! ⚖️',
+        'اینجا همه‌کاره منم! 😎',
+        'ماده ۲۲ یادت نره ها!',
+        'چای دم کشیده، بیا مشاوره! ☕'
+      ],
+      correctCameos: [
+        'از پنجره دفتر وکالت برات دست تکون داد: «آفرین، دقیقاً از روی جزوه زدی!»',
+        'کراواتشو مرتب کرد و گفت: «این دانشجو واقعاً شاگرد خودمه! نمره بیستت نزدیکه!»',
+        'مهر تأییدشو کوبید رو میز: «با این دقت، فردا میارمت تو دفتر وکالت خودم!»'
+      ],
+      wrongCameos: [
+        'عینکشو درآورد و گفت: «اشکال نداره، یه سر بیا دفتر وکالتم تا نکته جزوه رو برات جا بندازم!»',
+        'لبخند زد و گفت: «حیف شد! ولی نگران نباش، کل شهر دست خودمه، پرونده بعدی رو جبران کن!»',
+        'چایشو گذاشت زمین: «وای! سریع بیا دفتر وکالت یه تقلب قانونی کوتاه ازم بگیر!»'
+      ],
+      presetQuestions: [
+        {
+          q: 'استاد، اصلاً شما اینجا چیکاره‌اید؟ این شهر دست کیه؟ 😎',
+          a: 'همه‌کاره این دنیای ثبتی خودِ منم! از دیوار کج باغ عمو مراد تا دفترخانه و هیأت نظارت، کل پرونده‌ها زیر نظر دفتر وکالت منه. تو فقط پرونده‌ها رو درست ببند، نمره‌ات پیش خودم محفوظه!'
+        },
+        {
+          q: 'یه تقلب کوتاه درباره ماده ۲۲ و قانون الزام ۱۴۰۳ می‌دید؟ ⚖️',
+          a: 'خیلی کوتاه و طلایی: طبق ماده ۲۲، دولت فقط کسی رو مالک می‌شناسه که اسمش توی «دفتر املاک» باشه. طبق قانون ۱۴۰۳ هم برای سندهای جدید، قولنامه کاغذی کشکه! بنگاه فقط باید پیش‌نویس رو توی «سکوی کاتب» بفرسته دفترخانه.'
+        },
+        {
+          q: 'تفاوت «تفکیک» و «افراز» چیه که قاطی نکنم؟ 🏘️',
+          a: 'رمز یادگیریش اینه: تفکیک با «ت» یعنی «تراضی همه مالکین»! اما اگه یکی از وراث رفته خارج و جواب نمی‌ده، باید بری سراغ «افراز»؛ اونم اول توی «واحد ثبتی» (نه دادگاه) اگه سند صادر شده باشه!'
+        },
+        {
+          q: 'استاد مهلت‌های عددی مهم جزوه رو یه جا برام می‌گید؟ ⏱️',
+          a: 'بنویس گوشه ذهنت: اعتراض به تحدید حدود «۳۰ روز» + ارائه گواهی دادخواست «۱ ماه»؛ مهلت دارنده سند معارض برای دادگاه «۲ ماه»؛ ابلاغ اجرائیه ثبتی «۱۰ روز»؛ و سامانه ساماندهی قولنامه قدیمی «۲ سال ثبت ادعا + ۲ سال دعوا»!'
+        },
+        {
+          q: 'تکلیف سند معارض و هیأت نظارت و شورای عالی ثبت چیه؟ 🏛️',
+          a: 'اگه روی یه زمین دو سند صادر بشه، سندِ تاریخ مؤخر «سند معارض»ـه و حق معامله نداره. «هیأت نظارت استان» (ماده ۶) تشخیصش می‌ده و مرجع بالاترش «شورای عالی ثبت» (ماده ۲۵ مکرر) با دو شعبه املاک و اسناده!'
+        },
+        {
+          q: 'استاد یه فرق سریع بین ملک جاری و مجهول‌المالک ثبتی می‌گید؟ 🌾',
+          a: 'خیلی ساده: اگه اصلاً توی آگهی ثبت عمومی اظهارنامه نداده باشه می‌شه «مجهول‌المالک ثبتی» (حتی اگه متصرف داشته باشه). اگه اظهارنامه داده و کارش شروع شده ولی هنوز نرفته تو دفتر املاک، می‌شه «ملک جاری»!'
+        }
+      ]
+    };
+
+    const WITTY_CORRECT = [
+      'ایول! با این دقت، رئیس کل اداره ثبت هم براتون دست زد!',
+      'دمت گرم! پرونده طوری بسته شد که حتی یک سانتی‌متر هم خطای UTM نداشت!',
+      'فوق‌العاده! همسایه‌ها با دیدن حکم شما سریع صلح کردند و چای گذاشتند!',
+      'دقیقاً مطابق جزوه! بنگاه‌دار متخلف با دیدن شما کرکره را کشید پایین!'
+    ];
+
+    const WITTY_WRONG = [
+      'تبریک! الان یک سند معارض تپل خلق کردید و پرونده مستقیم رفت هیأت نظارت!',
+      'ای وای! با این حکم، زمین عمو مراد سه نسل دیگر هم در دادگاه می‌ماند!',
+      'سوتی ثبتی رخ داد! مدیرکل ثبت استان عینکش را درآورد و آه کشید!',
+      'اوه! با این تصمیم، بنگاه‌دار زیرمیزی دارد جشن می‌گیرد!'
+    ];
+
+    const WITTY_TIMEOUT = [
+      '۶۰ ثانیه گذشت و شاکی در صف اداره ثبت خوابش برد!',
+      'زمان بازرسی تمام شد! همسایه از فرصت استفاده کرد و دیوار را ۱۰ سانت دیگر جلو آورد!',
+      'تایمر به صفر رسید! کارتابل کاداستر پرونده را با خطا بست!'
+    ];
+
+    // ============================================================================
+    // ۴ منطقه نقشه، نقاط استقرار و موانع فیزیکی
+    // ============================================================================
+    const ZONES = {
+      farm: { name: 'مزرعه و باغ عمو مراد', shortName: 'باغ عمو مراد', color: '#22c55e' },
+      neighborhood: { name: 'محله مسکونی و زمین ورثه‌ای', shortName: 'زمین ورثه‌ای', color: '#f59e0b' },
+      agency: { name: 'بنگاه املاک و دفترخانه کاتب', shortName: 'بنگاه و دفترخانه', color: '#38bdf8' },
+      registry: { name: 'اداره کل ثبت و دایره اجرا', shortName: 'اداره کل ثبت', color: '#a855f7' }
+    };
+
+    const ZONE_SPAWN_SPOTS = {
+      farm: [
+        { x: 250, y: 270 }, { x: 560, y: 245 }, { x: 830, y: 310 },
+        { x: 290, y: 555 }, { x: 580, y: 580 }, { x: 420, y: 410 }
+      ],
+      neighborhood: [
+        { x: 1180, y: 240 }, { x: 1460, y: 230 }, { x: 1750, y: 280 },
+        { x: 1210, y: 565 }, { x: 1520, y: 585 }, { x: 1770, y: 540 }
+      ],
+      agency: [
+        { x: 240, y: 960 }, { x: 560, y: 960 }, { x: 810, y: 1060 },
+        { x: 260, y: 1320 }, { x: 600, y: 1350 }, { x: 820, y: 1380 }
+      ],
+      registry: [
+        { x: 1180, y: 970 }, { x: 1520, y: 960 }, { x: 1780, y: 1050 },
+        { x: 1220, y: 1330 }, { x: 1560, y: 1360 }, { x: 1790, y: 1340 }
+      ]
+    };
+
+    const WORLD_OBSTACLES = [
+      // دفتر وکالت اختصاصی دکتر طیب کاظمی (درست کنار چهارراه مرکزی!)
+      { x: 735, y: 520, w: 185, h: 112, kind: 'kazemi_office', label: 'دفتر وکالت دکتر کاظمی' },
+      // منطقه ۱: باغ عمو مراد
+      { x: 90, y: 80, w: 190, h: 125, kind: 'house_farm', label: 'کلبه عمو مراد' },
+      { x: 610, y: 260, w: 22, h: 175, kind: 'crooked_wall', label: 'دیوار کج ۵۰ سانتی!' },
+      { x: 100, y: 350, w: 120, h: 95, kind: 'pond', label: 'استخر باغ' },
+      // منطقه ۲: محله مسکونی و زمین ورثه‌ای
+      { x: 1680, y: 95, w: 210, h: 120, kind: 'house_res', label: 'ویلای مرحوم کریمی' },
+      { x: 1120, y: 340, w: 130, h: 110, kind: 'house_res', label: 'ساختمان مجاور' },
+      { x: 1380, y: 365, w: 140, h: 75, kind: 'plot_fence', label: 'زمین ۲۰۰۰ متری مشاع' },
+      // منطقه ۳: بنگاه املاک و دفترخانه
+      { x: 110, y: 1060, w: 230, h: 130, kind: 'agency_bldg', label: 'بنگاه املاک زیرمیزی' },
+      { x: 470, y: 1080, w: 230, h: 130, kind: 'notary_bldg', label: 'دفترخانه اسناد رسمی کاتب' },
+      { x: 130, y: 1390, w: 150, h: 85, kind: 'park_kiosk', label: 'کیوسک استعلام' },
+      // منطقه ۴: اداره کل ثبت و دایره اجرا
+      { x: 1140, y: 1070, w: 270, h: 140, kind: 'registry_bldg', label: 'اداره کل ثبت و هیأت نظارت' },
+      { x: 1560, y: 1080, w: 250, h: 135, kind: 'exec_bldg', label: 'دایره اجرای اسناد رسمی' },
+      { x: 1410, y: 1365, w: 95, h: 95, kind: 'fountain', label: 'حوض اداره ثبت' }
+    ];
+
+    // ============================================================================
+    // بانک ۲۵ سناریوی داستانی و طنز استخراج‌شده منحصراً از جزوه دکتر طیب کاظمی
+    // قانون اکید: تمام ۴ گزینه صددرصد هم‌شکل، خنثی و بدون هیچ نشانه لو‌دهنده هستند
+    // ============================================================================
+    const SCENARIOS = [
+      // ---------------- منطقه ۱: مزرعه و باغ عمو مراد ----------------
+      {
+        id: 1,
+        zone: 'farm',
+        avatar: '👨‍🌾',
+        npcName: 'آقای باقری (همسایه شاکی)',
+        npcRole: 'مالک پلاک ۱۱ مجاور باغ',
+        title: 'دعوای دیوار کج ۵۰ سانتی‌متری!',
+        plaque: 'پلاک ۱۰ فرعی از ۱۰۰ اصلی',
+        dialogue: 'بازرس به دادم برس! توی جلسه تحدید حدود، دیوار آقای احمدی ۵۰ سانتی‌متر در طول ۲۰ متر اومده تو حیاط من و حتی بزغاله‌ام هم شاکیه! همین الان مخالفتم رو گفتم بنویسن؛ برای اعتراض رسمی به حدود چه مهلتی دارم؟',
+        miniGame: {
+          type: 'laser_measure',
+          prompt: 'متر لیزری کاداستر را تا انتها بکشید تا میزان تجاوز دیوار احمدی ثبت شود:',
+          finding: 'متر لیزری کاداستر تجاوز ۵۰ سانتی‌متری در طول ۲۰ متر را تأیید کرد! صورت‌مجلس تحدید حدود امروز تنظیم شده است.'
+        },
+        options: [
+          { text: 'ظرف ۳۰ روز از تاریخ صورت‌مجلس، اعتراض کتبی به اداره ثبت بدهد و ظرف ۱ ماه بعد، گواهی دادخواست دادگاه را تحویل دهد.', isCorrect: true },
+          { text: 'ظرف ۱۰ روز اعتراض را به شورای حل اختلاف تحویل دهد و تا پایان سال منتظر نقشه هوایی جدید بماند.', isCorrect: false },
+          { text: 'ظرف ۲ ماه مستقیم به شورای عالی ثبت شکایت کند و بدون رفتن به دادگاه دستور تخریب دیوار را بگیرد.', isCorrect: false },
+          { text: 'ظرف ۶ ماه اظهارنامه جدید پر کند تا عملیات تحدید حدود خودبه‌خود باطل و از نو شروع شود.', isCorrect: false }
+        ],
+        legalBasis: 'فصل سوم (پرونده تعارض در تحدید حدود): معترض باید ظرف ۳۰ روز از تاریخ تنظیم صورت‌مجلس تحدید حدود اعتراض کتبی به اداره ثبت تسلیم کند و ظرف یک ماه بعد گواهی تقدیم دادخواست به دادگاه عمومی حقوقی را تحویل دهد.'
+      },
+      {
+        id: 2,
+        zone: 'farm',
+        avatar: '🧔',
+        npcName: 'عمو مراد',
+        npcRole: 'باغدار قدیمی منطقه',
+        title: 'باغی که اظهارنامه‌اش جا ماند!',
+        plaque: 'بخش ۳ روستایی',
+        dialogue: 'پسرم، این باغ سیب ۵۰ ساله دست خودمه و همه ده منو می‌شناسن، ولی وقتی آگهی ثبت عمومی زدند من رفته بودم مسافرت و اصلاً اظهارنامه پر نکردم! تو ثبت به این باغ چی می‌گن؟',
+        miniGame: null,
+        options: [
+          { text: 'مجهول‌المالک ثبتی؛ چون در موقع آگهی ثبت عمومی معرفی و تقاضای ثبت نشده هرچند متصرف مشخص دارد.', isCorrect: true },
+          { text: 'ملک ثبت‌شده قطعی؛ چون تصرف ۵۰ ساله به صورت خودکار جایگزین ثبت در دفتر املاک می‌شود.', isCorrect: false },
+          { text: 'ملک جاری؛ چون به محض سکونت و باغداری، پرونده ثبتی آن به صورت خودکار در اداره ثبت باز می‌شود.', isCorrect: false },
+          { text: 'ملک مفروز و تفکیک‌شده؛ چون مرزهای آن با درخت‌های سیب از زمین همسایه‌ها جدا شده است.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۳ - مجهول‌المالک ثبتی): در حقوق ثبت، مجهول‌المالک به ملکی گفته می‌شود که در موقع انتشار آگهی ثبت عمومی معرفی یا تقاضای ثبت نشده باشد، هرچند متصرف مشخص و مالک واقعی داشته باشد.'
+      },
+      {
+        id: 3,
+        zone: 'farm',
+        avatar: '👩‍🌾',
+        npcName: 'خاله کبری',
+        npcRole: 'متقاضی ثبت زمین کشاورزی',
+        title: 'اظهارنامه دادم ولی سند ندارم!',
+        plaque: 'پلاک ۴۲ فرعی از ۱۸ اصلی',
+        dialogue: 'بازرس جان! من پارسال اظهارنامه ثبتی زمینم رو پر کردم و عملیات مقدماتی هم شروع شده، ولی هنوز مشخصاتش وارد دفتر املاک نشده و سند رسمی نهایی نگرفتم. وضعیت حقوقی ملک من الان چیه؟',
+        miniGame: {
+          type: 'registry_query',
+          prompt: 'استعلام آنی وضعیت پرونده پلاک ۴۲ را از دفتر املاک بگیرید:',
+          finding: 'نتیجه استعلام: اظهارنامه ثبتی ثبت شده اما پرونده هنوز به دفتر املاک نرسیده است.'
+        },
+        options: [
+          { text: 'ملک جاری است؛ چون عملیات مقدماتی آغاز شده اما هنوز وارد دفتر املاک نشده و سند نهایی ندارد.', isCorrect: true },
+          { text: 'ملک مجهول‌المالک ثبتی است؛ چون تا وقتی سند تک‌برگ چاپ نشود مالک آن ناشناس فرض می‌شود.', isCorrect: false },
+          { text: 'ملک ثبت‌شده است؛ چون صرف امضای اظهارنامه ثبتی به معنای پایان کامل تشریفات ثبتی است.', isCorrect: false },
+          { text: 'ملک معارض است؛ چون بیش از یک سال از تنظیم اظهارنامه گذشته و هنوز سند صادر نشده است.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۲ - ملک جاری): ملکی است که اظهارنامه ثبتی برای آن تنظیم و عملیات مقدماتی آغاز شده اما هنوز وارد دفتر املاک نشده و سند مالکیت رسمی نهایی ندارد.'
+      },
+      {
+        id: 4,
+        zone: 'farm',
+        avatar: '🧑‍💼',
+        npcName: 'مهندس نقاش‌زاده',
+        npcRole: 'نقشه‌بردار کاداستر',
+        title: 'راز کد ۱۲۵ فرعی از ۴۸ اصلی!',
+        plaque: 'پلاک ۱۲۵ فرعی از ۴۸ اصلی',
+        dialogue: 'بازرس! این کشاورز می‌پرسه چرا روی سندش نوشتن «پلاک ۱۲۵ فرعی از ۴۸ اصلی»؟ فکر می‌کنه ۱۲۵ یعنی شماره کوچه‌شون و ۴۸ شماره خونه همسایه! تعریف دقیقش چیه؟',
+        miniGame: null,
+        options: [
+          { text: 'پلاک ۴۸ قطعه بزرگ بخش ثبتی (اصلی) است و پلاک ۱۲۵ قطعه خردتر یا تفکیک‌شده درون همان قطعه (فرعی) است.', isCorrect: true },
+          { text: 'پلاک ۱۲۵ مربوط به عرصه زمین است و پلاک ۴۸ صرفاً برای شماره‌گذاری اعیان و درختان باغ به کار می‌رود.', isCorrect: false },
+          { text: 'پلاک ۴۸ شماره پرونده دادگاه است و پلاک ۱۲۵ شماره صف صدور سند در دفتر اسناد رسمی است.', isCorrect: false },
+          { text: 'پلاک ۱۲۵ همان کد پستی ۱۰ رقمی ملک است و پلاک ۴۸ سال صدور اولین سند دفترچه‌ای آن است.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۱۱ - پلاک اصلی و فرعی): محدوده یک بخش ثبتی به قطعات بزرگی (پلاک اصلی) تقسیم می‌شود و قطعات خردتر یا تفکیک‌شده درون آن، پلاک فرعی نامیده می‌شوند.'
+      },
+      {
+        id: 5,
+        zone: 'farm',
+        avatar: '👴',
+        npcName: 'حاج رحیم',
+        npcRole: 'مدعی مالکیت زمین مجاور',
+        title: 'اعتراض به اصل ثبت پس از آگهی نوبتی',
+        plaque: 'پلاک ۶۶ اصلی',
+        dialogue: 'آقا! من توی روزنامه آگهی نوبتی دیدم که همسایه‌ام درخواست ثبت زمینِ پدریِ من رو داده! می‌خوام بگم اصلاً اون مالک نیست و کل زمین مال خودمه. این اعتراض چیه و کجا رسیدگی می‌شه؟',
+        miniGame: null,
+        options: [
+          { text: 'اعتراض به اصل ثبت است که شخص ثالث پس از آگهی نوبتی مطرح می‌کند و در دادگاه حقوقی رسیدگی می‌شود.', isCorrect: true },
+          { text: 'اعتراض به حدود است که باید صرفاً توسط نقشه‌بردار ثبت و بدون ارجاع به دادگاه حل‌وفصل شود.', isCorrect: false },
+          { text: 'درخواست اقاله ثبتی است که با حضور هر دو نفر در دفترخانه اسناد رسمی ثبت و مختومه می‌گردد.', isCorrect: false },
+          { text: 'تقاضای تفکیک است که در صلاحیت انحصاری شهرداری و کمیسیون ماده صد قرار دارد.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۱۳ - اعتراض به اصل ثبت): اعتراض شخص ثالث پس از نشر آگهی نوبتی با ادعای مالکیت بر تمام یا قسمتی از ملک مورد تقاضا است و در دادگاه حقوقی رسیدگی می‌شود.'
+      },
+      {
+        id: 6,
+        zone: 'farm',
+        avatar: '👩‍🌾',
+        npcName: 'خانم شریفی',
+        npcRole: 'مالک باغ با دیوار فرسوده',
+        title: 'توافق روی دیوار ریخته‌شده!',
+        plaque: 'پلاک ۲۱ و ۲۲ فرعی',
+        dialogue: 'بازرس! سیل پارسال دیوار گلی بین باغ من و همسایه‌ام رو شست و برد؛ ولی خداروشکر هیچ دعوایی نداریم و هر دو روی خط مرزی توافق داریم. چطور این مرز رو رسمی و ثبتی کنیم؟',
+        miniGame: null,
+        options: [
+          { text: 'با فرایند «توافق بر حد فاصل» و امضای صورت‌جلسه رسمی با حضور نماینده ثبت برای تثبیت خط مرزی مشترک.', isCorrect: true },
+          { text: 'با صدور سند مالکیت المثنی برای هر دو ملک و حذف کامل حدود اربعه از دفتر املاک.', isCorrect: false },
+          { text: 'با تنظیم یک قولنامه دستی ساده بدون حضور مأمور ثبت و چسباندن آن پشت سند دفترچه‌ای.', isCorrect: false },
+          { text: 'با طرح دعوای معامله معارض علیه همسایه در دادسرا برای دریافت نقشه UTM رایگان.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۳۸ - توافق بر حد فاصل): فرایندی است که در آن مالکین دو ملک مجاور با مرز مبهم یا تخریب‌شده، با حضور نماینده ثبت صورت‌جلسه رسمی تثبیت خط مرزی مشترک امضا می‌کنند.'
+      },
+
+      // ---------------- منطقه ۲: محله مسکونی و زمین ورثه‌ای ----------------
+      {
+        id: 7,
+        zone: 'neighborhood',
+        avatar: '👨‍💼',
+        npcName: 'آقای کریمی (وارث)',
+        npcRole: 'یکی از ۳ فرزند مرحوم کریمی',
+        title: 'وارث فراری در خارج از کشور!',
+        plaque: 'زمین ۲۰۰۰ متری مشاع',
+        dialogue: 'بازرس! ما ۳ تا وارث یک زمین ۲۰۰۰ متری با سند رسمی هستیم. دو تای ما می‌خوایم زمین رو جدا کنیم اما برادر سوم رفته خارج و اصلاً جواب تلفن نمی‌ده! آیا می‌تونیم درخواست «تفکیک» بدیم؟',
+        miniGame: {
+          type: 'registry_query',
+          prompt: 'وضعیت جریان ثبتی و تعداد شرکای زمین ۲۰۰۰ متری کریمی را استعلام کنید:',
+          finding: 'جریان ثبتی خاتمه یافته و سند رسمی مشاع صادر شده، اما یکی از ۳ شریک حضور و رضایت ندارد.'
+        },
+        options: [
+          { text: 'خیر؛ تفکیک نیازمند تراضی همه مالکین است؛ باید درخواست «افراز» را مستقیماً به واحد ثبتی محل وقوع ملک بدهند.', isCorrect: true },
+          { text: 'بله؛ با رضایت اکثریت شرکا (۲ نفر از ۳ نفر) اداره ثبت موظف است بلافاصله زمین را تفکیک کند.', isCorrect: false },
+          { text: 'خیر؛ باید مستقیم به دادگاه کیفری بروند و برای برادر مقیم خارج حکم جلب و فروش زمین بگیرند.', isCorrect: false },
+          { text: 'بله؛ کافی است بنگاه املاک یک صورت‌مجلس تفکیکی دستی بنویسد تا سهم برادر غایب جدا شود.', isCorrect: false }
+        ],
+        legalBasis: 'فصل سوم (کارگاه تفکیک در برابر افراز): تفکیک نیازمند تراضی تمام مالکین است. در صورت عدم تراضی و خاتمه جریان ثبتی، طبق قانون افراز ۱۳۵۷ باید درخواست افراز را به واحد ثبتی محل (نه دادگاه) تسلیم کرد.'
+      },
+      {
+        id: 8,
+        zone: 'neighborhood',
+        avatar: '👩‍💼',
+        npcName: 'خانم کریمی (وارث)',
+        npcRole: 'خواهر متقاضی تقسیم ارث',
+        title: 'گواهی عدم امکان افراز صادر شد!',
+        plaque: 'پلاک ۹۵ فرعی از ۱۰ اصلی',
+        dialogue: 'کارشناس واحد ثبتی اومد و به خاطر ضوابط شهرسازی گفت این ملک قابل افراز نیست و «گواهی عدم امکان افراز» قطعی داد. حالا قدم بعدی ما برای گرفتن پول سهممون چیه؟',
+        miniGame: null,
+        options: [
+          { text: 'هر یک از شرکا می‌تواند با مراجعه به دادگاه عمومی حقوقی مستقیماً درخواست «دستور فروش ملک مشاع» بدهد.', isCorrect: true },
+          { text: 'باید دوباره به واحد ثبتی برگردند و تا زمان بازگشت وارث غایب حق فروش یا تقسیم ندارند.', isCorrect: false },
+          { text: 'دایره اجرای ثبت بدون نیاز به دادگاه، ملک را ظرف ۱۰ روز به نفع شهرداری توقیف و حراج می‌کند.', isCorrect: false },
+          { text: 'باید ظرف ۶ ماه در سامانه ساماندهی اسناد غیررسمی ثبت‌نام کنند تا سند مشاع باطل شود.', isCorrect: false }
+        ],
+        legalBasis: 'فصل سوم (گام سوم افراز): با قطعی شدن گواهی عدم امکان افراز، هر یک از شرکا می‌تواند از دادگاه عمومی حقوقی مستقیماً درخواست «دستور فروش ملک مشاع» کند تا از طریق مزایده فروخته و وجوه تقسیم شود.'
+      },
+      {
+        id: 9,
+        zone: 'neighborhood',
+        avatar: '🏗️',
+        npcName: 'مهندس سازنده',
+        npcRole: 'سازنده آپارتمان ۶ واحدی',
+        title: 'مبنای صدور سند تفکیکی آپارتمان',
+        plaque: 'آپارتمان پلاک ۳۳ فرعی',
+        dialogue: 'بازرس! پایان کار شهرداری آپارتمان رو گرفتیم و می‌خوایم برای هر واحد سند جداگانه بگیریم. اون سند فنی و رسمی که در اداره ثبت تنظیم می‌شه و مشاعات و متراژ هر واحد توش نوشته می‌شه چیه؟',
+        miniGame: null,
+        options: [
+          { text: 'صورت‌مجلس تفکیکی؛ که پس از اخذ پایان کار شهرداری در اداره ثبت تنظیم و مبنای صدور سند تفکیکی است.', isCorrect: true },
+          { text: 'اظهارنامه ثبتی؛ که فقط برای املاک مجهول‌المالک در ابتدای عملیات ثبت عمومی پر می‌شود.', isCorrect: false },
+          { text: 'اجرائیه ثبتی؛ که به تقاضای متعهدله برای توقیف آپارتمان ظرف ۱۰ روز صادر می‌شود.', isCorrect: false },
+          { text: 'پیش‌نویس سکوی کاتب؛ که توسط بنگاه املاک جایگزین پایان کار شهرداری می‌شود.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۲۰ - صورت‌مجلس تفکیکی): سندی فنی و رسمی تنظیمی در اداره ثبت پس از اخذ پایان کار شهرداری که مساحت، حدود اختصاصی و مشاعات هر قطعه یا آپارتمان در آن قید می‌شود.'
+      },
+      {
+        id: 10,
+        zone: 'neighborhood',
+        avatar: '👵',
+        npcName: 'مادربزرگ کوچه',
+        npcRole: 'مالک خانه بن‌بست',
+        title: 'حق عبور و ناودان روی ملک همسایه',
+        plaque: 'پلاک ۷۷ فرعی',
+        dialogue: 'ننه‌جان! راه عبور خونه من از حیاط همسایه‌ست و این حق توی دفتر املاک هم قید شده. الان همسایه خونه‌اش رو فروخته به یه نفر دیگه؛ آیا خریدار جدید می‌تونه راه منو ببنده؟',
+        miniGame: null,
+        options: [
+          { text: 'خیر؛ این «حق ارتفاق ثبتی» است و چون در دفتر املاک قید شده، همراه با انتقال ملک به خریدار جدید منتقل می‌شود.', isCorrect: true },
+          { text: 'بله؛ چون حق عبور یک قرارداد شخصی است و به محض فروش خانه همسایه خودبه‌خود منقضی می‌شود.', isCorrect: false },
+          { text: 'بله؛ مگر اینکه مادربزرگ ظرف ۳۰ روز در دفترخانه دوباره عقد رهن ثبتی جدید تنظیم کند.', isCorrect: false },
+          { text: 'خیر؛ چون حق انتفاع عمری است و تا صد سال قابل ابطال توسط هیچ دادگاهی نیست.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۳۱ - حق ارتفاق ثبتی): حقی مانند حق عبور، مجری و ناودان که برای صاحب ملکی در ملک دیگری ایجاد شده و در صورت قید در دفتر املاک، همراه با انتقال ملک منتقل می‌شود.'
+      },
+      {
+        id: 11,
+        zone: 'neighborhood',
+        avatar: '🧓',
+        npcName: 'پدر خانواده',
+        npcRole: 'مالک خانه با حق سکنی',
+        title: 'عین مال پسرم، سکونت تا آخر عمر مال من!',
+        plaque: 'پلاک ۵۴ فرعی',
+        dialogue: 'بازرس! می‌خوام اصل خونه رو به نام پسرم بزنم اما تا زنده هستم حق سکونت در اون مال خودم باشه و تو ستون ملاحظات سند هم رسمی نوشته بشه. اسم حقوقی این چیه؟',
+        miniGame: null,
+        options: [
+          { text: 'حق انتفاع ثبتی (مانند عمری، رقبی و سکنی) که امکان درج رسمی آن در ستون ملاحظات سند مالکیت وجود دارد.', isCorrect: true },
+          { text: 'حق ارتفاق ثبتی که منحصراً برای عبور آب و ناودان میان دو زمین مجاور تعریف می‌شود.', isCorrect: false },
+          { text: 'سند ذمه‌ای که در آن هیچ عین معینی وجود ندارد و صرفاً تعهد به پرداخت وجه نقد است.', isCorrect: false },
+          { text: 'اقاله ثبتی که به معنای برهم زدن توافقی معامله قبلی در ستون ملاحظات است.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۳۲ - حق انتفاع ثبتی): حقی که به موجب آن شخص می‌تواند از منافع مالی که عین آن متعلق به دیگری است استفاده کند (نظیر عمری، رقبی و سکنی) و در ستون ملاحظات سند قابل درج است.'
+      },
+      {
+        id: 12,
+        zone: 'neighborhood',
+        avatar: '🏘️',
+        npcName: 'مستأجر زمین وقفی',
+        npcRole: 'سازنده خانه روی زمین موقوفه',
+        title: 'زمین مال وقف، ساختمان مال من!',
+        plaque: 'پلاک ۸۸ اعیانی',
+        dialogue: 'بازرس! زمین این خونه مال موقوفه است ولی ساختمون دوطبقه روش رو خودم با پول خودم ساختم. توی ادبیات حقوق ثبت، به زمین و به ساختمونِ روش چی می‌گن؟',
+        miniGame: null,
+        options: [
+          { text: 'زمین «عرصه» و ساختمان و اشجار احداث‌شده روی آن «اعیان» نامیده می‌شود و ممکن است مالک جداگانه داشته باشند.', isCorrect: true },
+          { text: 'زمین «پلاک فرعی» و ساختمان روی آن «پلاک اصلی» نامیده می‌شود و هر دو الزاماً یک مالک دارند.', isCorrect: false },
+          { text: 'زمین «سند ذمه‌ای» و ساختمان «سند لازم‌الاجرا» نامیده می‌شود و در دفتر املاک ثبت نمی‌گردند.', isCorrect: false },
+          { text: 'زمین «مشاعات» و ساختمان «حق ارتفاق» نامیده می‌شود که با قانون ۱۳۵۷ افراز می‌گردد.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۳۷ - عرصه و اعیان): عرصه به معنای زمین و بستر فیزیکی ملک است و اعیان به بناها و اشجار احداث‌شده روی آن اطلاق می‌شود که ممکن است مالک جداگانه داشته باشند.'
+      },
+
+      // ---------------- منطقه ۳: بنگاه املاک و دفترخانه کاتب ----------------
+      {
+        id: 13,
+        zone: 'agency',
+        avatar: '🕶️',
+        npcName: 'ممد بنگاهی (متخلف!)',
+        npcRole: 'مدیر بنگاه املاک زیرمیزی',
+        title: 'قولنامه کاغذی برای سند حدنگار جدید!',
+        plaque: 'پلاک ۱۰۱ تک‌برگ ۱۴۰۴',
+        dialogue: 'حاجی شلوغش نکن! برای این آپارتمان که سند حدنگار جدیدش پارسال صادر شده، یه قولنامه دستی شیک نوشتم و بیعانه هم گرفتم! طبق قانون الزام ۱۴۰۳ وظیفه منِ مشاور املاک واقعاً چیه؟',
+        miniGame: {
+          type: 'uv_scanner',
+          prompt: 'اسکنر فرابنفش را روی قولنامه بنگاه‌دار بکشید تا نوع سند ملک مشخص شود:',
+          finding: 'اسکنر تأیید کرد: ملک دارای سند حدنگار جدید (پس از لازم‌الاجرا شدن قانون ۱۴۰۳) است!'
+        },
+        options: [
+          { text: 'مشاور املاک صلاحیت عقد قرارداد نهایی یا اخذ بیعانه سنتی ندارد؛ فقط باید پیش‌نویس را در «سکوی کاتب» به دفترخانه بفرستد.', isCorrect: true },
+          { text: 'مشاور املاک می‌تواند قرارداد نهایی را در برگه بنگاه ببندد و تا ۵ سال بعد به دفترخانه مراجعه نکند.', isCorrect: false },
+          { text: 'قرارداد دستی بنگاه در محاکم کاملاً معتبر است و حتی می‌تواند سند رسمی دفترخانه را باطل کند.', isCorrect: false },
+          { text: 'مشاور املاک مستقیماً جایگزین سردفتر شده و خودش سند تک‌برگ کاداستری چاپ و امضا می‌کند.', isCorrect: false }
+        ],
+        legalBasis: 'فصل دوم (بند ۵ - قانون الزام ۱۴۰۳): بنگاه‌ها دیگر صلاحیت انعقاد قرارداد نهایی یا دریافت بیعانه به شیوه سنتی را ندارند و وظیفه‌شان منحصراً ارسال الکترونیک پیش‌نویس قرارداد از طریق سکوی کاتب به دفاتر اسناد رسمی است.'
+      },
+      {
+        id: 14,
+        zone: 'agency',
+        avatar: '😟',
+        npcName: 'آقای نادری',
+        npcRole: 'دارنده قولنامه قدیمی سال ۱۳۹۵',
+        title: 'تکلیف قولنامه‌های قدیمی در قانون ۱۴۰۳',
+        plaque: 'مبایعه‌نامه عادی ۱۳۹۵',
+        dialogue: 'بازرس! من سال ۱۳۹۵ یه زمین با قولنامه عادی خریدم و هنوز سند رسمی نگرفتم. شنیدم توی قانون الزام ۱۴۰۳ یه «سامانه ساماندهی اسناد غیررسمی» ساختن؛ مهلت قانونی من تو اون سامانه چقدره؟',
+        miniGame: null,
+        options: [
+          { text: 'ظرف ۲ سال از راه‌اندازی سامانه باید ادعا و مستندات را ثبت کند و ظرف ۲ سال بعد از آن دعوا یا تقاضای ثبتی بدهد.', isCorrect: true },
+          { text: 'ظرف ۳۰ روز باید به بنگاه مراجعه کند و ظرف ۱۰ روز سند را در دایره اجرای ثبت به مزایده بگذارد.', isCorrect: false },
+          { text: 'هیچ مهلتی ندارد و هر زمان تا ۵۰ سال آینده می‌تواند با همان برگه عادی سند رسمی را ابطال کند.', isCorrect: false },
+          { text: 'ظرف ۶ ماه باید به سازمان ثبت احوال مراجعه کرده و شناسنامه ملک را در وزارت کشور صادر کند.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۲۸) و فصل دوم (بند ۵): دارندگان اسناد عادی قدیمی موظفند ظرف ۲ سال از راه‌اندازی رسمی سامانه ساماندهی، ادعای خود را ثبت و ظرف ۲ سال بعد دادخواست قضایی یا تقاضای ثبتی بدهند.'
+      },
+      {
+        id: 15,
+        zone: 'agency',
+        avatar: '📜',
+        npcName: 'آقای حسینی (خریدار اول)',
+        npcRole: 'مالباخته معامله دوگانه',
+        title: 'فروش یک آپارتمان به دو نفر!',
+        plaque: 'پلاک ۲۰۴ فرعی',
+        dialogue: 'آقا! فروشنده دو ماه پیش آپارتمان رو با مبایعه‌نامه عادی به من فروخت و پولشو گرفت، اما دیروز رفت دفترخانه و با سند رسمی زد به نام آقای تقوی! طبق ماده ۲۲ قانون ثبت دولت کی رو مالک می‌شناسه؟',
+        miniGame: null,
+        options: [
+          { text: 'دولت فقط دارنده سند رسمی ثبت‌شده در دفتر املاک (آقای تقوی) را مالک می‌شناسد (مگر ابطال قضایی در چارچوب قانون).', isCorrect: true },
+          { text: 'دولت به دلیل تقدم تاریخ، فوراً آقای حسینی را مالک رسمی می‌شناسد و سند دفترخانه را خودکار پاک می‌کند.', isCorrect: false },
+          { text: 'دولت ملک را بین هر دو خریدار به صورت مشاع نصف می‌کند تا دعوایشان تمام شود.', isCorrect: false },
+          { text: 'دولت تا پایان عمر فروشنده هیچ‌کدام را مالک نمی‌شناسد و ملک را مجهول‌المالک اعلام می‌کند.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۱۵ - ماده ۲۲) و فصل سوم (پرونده ۵): طبق ماده ۲۲ و ۴۸ قانون ثبت، دولت فقط کسی را که ملک به اسم او در دفتر املاک ثبت یا منتقل شده مالک می‌شناسد.'
+      },
+      {
+        id: 16,
+        zone: 'agency',
+        avatar: '🖋️',
+        npcName: 'سردفتر محترم',
+        npcRole: 'سردفتر اسناد رسمی ۱۲۳',
+        title: 'پشیمانی توافقی پس از سند رسمی!',
+        plaque: 'سند قطعی شماره ۵۵۸۰',
+        dialogue: 'بازرس خوش اومدی! دو نفر هفته پیش اینجا با سند رسمی معامله کردن، اما الان هر دو با رضایت کامل پشیمون شدن و می‌خوان معامله رو برهم بزنن. این کار چطور انجام می‌شه؟',
+        miniGame: null,
+        options: [
+          { text: 'از طریق «اقاله ثبتی (تفاسخ)»؛ صرفاً در دفتر اسناد رسمی، با حضور هر دو طرف و درج در حاشیه یا ستون ملاحظات سند اولیه.', isCorrect: true },
+          { text: 'با پاره کردن برگه‌های سند رسمی در حضور دو شاهد و ارسال عکس آن برای مشاور املاک.', isCorrect: false },
+          { text: 'با تنظیم یک قولنامه عادی فسخ در بنگاه بدون نیاز به حضور در دفتر اسناد رسمی.', isCorrect: false },
+          { text: 'با ثبت شکایت در هیأت نظارت استان برای صدور سند مالکیت المثنی به نام فروشنده.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۴۰ - اقاله ثبتی): برهم زدن توافقی معامله رسمی صرفاً در دفتر اسناد رسمی و در حاشیه یا ستون ملاحظات سند اولیه و با حضور هر دو طرف ثبت و اعلام می‌گردد.'
+      },
+      {
+        id: 17,
+        zone: 'agency',
+        avatar: '📘',
+        npcName: 'آقای قدیمی‌منش',
+        npcRole: 'دارنده سند دفترچه‌ای منگوله‌دار',
+        title: 'سند منگوله‌دار قدیمی از رده خارج شد!',
+        plaque: 'سند دفترچه‌ای ۱۳۵۴',
+        dialogue: 'بازرس! من این سند دفترچه‌ای منگوله‌دار خوشگلم رو خیلی دوست دارم و آوردم دفترخانه معامله کنم، اما سردفتر می‌گه خدمات ثبتی نمی‌ده! مگه قانون جامع حدنگار ۱۳۹۳ چی گفته؟',
+        miniGame: {
+          type: 'uv_scanner',
+          prompt: 'اسکنر کاداستر را روی سند دفترچه‌ای بکشید تا شناسه جام (UTM) بررسی شود:',
+          finding: 'هشدار سیستم: فاقد شناسه جام و کروکی UTM! سند دفترچه‌ای منگوله‌دار مشمول الزام تعویض به سند تک‌برگ است.'
+        },
+        options: [
+          { text: 'بر اساس قانون جامع حدنگار ۱۳۹۳، اسناد دفترچه‌ای منگوله‌دار دیگر خدمات ثبتی نمی‌گیرند و باید به سند تک‌برگ کاداستری تبدیل شوند.', isCorrect: true },
+          { text: 'اسناد دفترچه‌ای منگوله‌دار نسبت به اسناد تک‌برگ اعتبار بالاتری دارند و سردفتر مرتکب تخلف شده است.', isCorrect: false },
+          { text: 'دارنده سند منگوله‌دار باید به جای تبدیل سند، ملک را دوباره از طریق مواد ۱۴۷ و ۱۴۸ ثبت کند.', isCorrect: false },
+          { text: 'تنها در صورتی تبدیل لازم است که ملک در خارج از محدوده شهری و بدون دیوار باشد.', isCorrect: false }
+        ],
+        legalBasis: 'فصل دوم (بند ۴ - قوانین و اسناد منسوخ): بر اساس قانون جامع حدنگار ۱۳۹۳ و مصوبات اجرایی، اسناد مالکیت دفترچه‌ای منگوله‌دار دیگر خدمات ثبتی دریافت نمی‌کنند و باید به سند تک‌برگ کاداستری تبدیل شوند.'
+      },
+      {
+        id: 18,
+        zone: 'agency',
+        avatar: '⚖️',
+        npcName: 'کارآموز وکالت',
+        npcRole: 'مراجعه‌کننده به دفترخانه',
+        title: 'ارکان سه‌گانه سند رسمی (ماده ۱۲۸۷)',
+        plaque: 'دفترخانه اسناد رسمی',
+        dialogue: 'سلام بازرس! استاد کاظمی سر کلاس پرسید فرق «سند رسمی» با «سند عادی» در چیه و ارکان سه‌گانه سند رسمی کدوم‌ها هستن؟ کمکم می‌کنی سوتی ندم؟',
+        miniGame: null,
+        options: [
+          { text: 'تنظیم نزد مأمور رسمی، در حدود صلاحیت او و با رعایت تشریفات قانونی؛ که بدون نیاز به اثبات اصالت در دادگاه اعتبار ذاتی دارد.', isCorrect: true },
+          { text: 'داشتن دو شاهد مرد، مهر بنگاه معاملات ملکی و اثر انگشت خریدار در حاشیه برگه عادی.', isCorrect: false },
+          { text: 'تایپ شدن متن با کامپیوتر، امضای طرفین و پرداخت مالیات در شهرداری محل وقوع ملک.', isCorrect: false },
+          { text: 'ثبت تاریخ قرارداد در پیامک گوشی همراه و دریافت رسید کارت‌به‌کارت بانکی.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۵ و ۶ - ماده ۱۲۸۷ قانون مدنی): سند رسمی دارای سه رکن مأمور رسمی، حدود صلاحیت و رعایت تشریفات قانونی است و بدون نیاز به اثبات اصالت در دادگاه اعتبار ذاتی دارد.'
+      },
+
+      // ---------------- منطقه ۴: اداره کل ثبت و دایره اجرا ----------------
+      {
+        id: 19,
+        zone: 'registry',
+        avatar: '🤯',
+        npcName: 'آقای «ب» (دارنده سند ۱۳۸۰)',
+        npcRole: 'مراجعه‌کننده به هیأت نظارت',
+        title: 'دو سند مالکیت روی یک پلاک واحد!',
+        plaque: 'پلاک ۷۰۰ اصلی (۱۳۷۵ و ۱۳۸۰)',
+        dialogue: 'بازرس! برای یک زمین واحد، هم به اسم آقای «الف» در سال ۱۳۷۵ سند صادر شده و هم به اسم من در سال ۱۳۸۰! هیأت نظارت سند منو «معارض» اعلام کرده؛ الان مهلت و تکلیف قانونی من چیه؟',
+        miniGame: {
+          type: 'registry_query',
+          prompt: 'سابقه ثبتی هر دو سند ۱۳۷۵ و ۱۳۸۰ را در سامانه هیأت نظارت تطبیق دهید:',
+          finding: 'سند ۱۳۷۵ (ثبت مقدم) معتبر و سند ۱۳۸۰ (ثبت مؤخر) به عنوان «سند مالکیت معارض» احراز شد.'
+        },
+        options: [
+          { text: 'تا تعیین تکلیف قضایی حق هیچ معامله‌ای ندارد و ظرف ۲ ماه از اخطار اداره ثبت باید دادخواست ابطال سند مقدم را به دادگاه بدهد.', isCorrect: true },
+          { text: 'سند سال ۱۳۸۰ چون جدیدتر است معتبرتر بوده و آقای «الف» باید ظرف ۱۰ روز سند ۱۳۷۵ را باطل کند.', isCorrect: false },
+          { text: 'آقای «ب» می‌تواند تا قبل از رأی دادگاه ملک را سریع در دفترخانه بفروشد تا ضرر نکند.', isCorrect: false },
+          { text: 'هیأت نظارت رأساً هر دو سند را باطل می‌کند و زمین را به مالکیت دولت درمی‌آورد.', isCorrect: false }
+        ],
+        legalBasis: 'فصل سوم (پرونده ۳ - اسناد معارض): سند مؤخرالصدور معارض است؛ دارنده آن تا تعیین تکلیف نهایی حق معامله ندارد و باید ظرف ۲ ماه از اخطار اداره ثبت به دادگاه دادخواست ابطال سند مقدم بدهد.'
+      },
+      {
+        id: 20,
+        zone: 'registry',
+        avatar: '🏛️',
+        npcName: 'منشی هیأت نظارت',
+        npcRole: 'کارشناس اداره کل ثبت استان',
+        title: 'ترکیب هیأت نظارت و مرجع بالاتر آن',
+        plaque: 'اداره کل ثبت استان',
+        dialogue: 'بازرس! یکی از ارباب‌رجوع‌ها می‌پرسه «هیأت نظارت ثبتی» از چه کسانی تشکیل می‌شه و اگر بخواد به رأی اون اعتراض کنه عالی‌ترین مرجع تجدیدنظر اداری ثبتی کجاست؟',
+        miniGame: null,
+        options: [
+          { text: 'هیأت نظارت مرکب از مدیرکل ثبت استان (یا قائم‌مقام) و ۲ قاضی تجدیدنظر است؛ مرجع بالاتر «شورای عالی ثبت» (شعب املاک و اسناد) است.', isCorrect: true },
+          { text: 'هیأت نظارت مرکب از ۳ سردفتر و شهردار است؛ مرجع بالاتر دیوان عدالت اداری در وزارت کشور است.', isCorrect: false },
+          { text: 'هیأت نظارت زیر نظر سازمان ثبت احوال تشکیل می‌شود و رأی آن هیچ مرجع تجدیدنظری ندارد.', isCorrect: false },
+          { text: 'هیأت نظارت شامل رئیس بنگاه‌های املاک و ۲ کارشناس رسمی است و مرجع بالاتر شورای حل اختلاف است.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۲۴ و ۲۵): هیأت نظارت (ماده ۶) مرکب از مدیرکل ثبت استان یا قائم‌مقام او و ۲ قاضی دادگاه تجدیدنظر است و شورای عالی ثبت (ماده ۲۵ مکرر) با دو شعبه املاک و اسناد عالی‌ترین مرجع تجدیدنظر اداری ثبتی است.'
+      },
+      {
+        id: 21,
+        zone: 'registry',
+        avatar: '👰',
+        npcName: 'خانم رضایی (زوجه)',
+        npcRole: 'متقاضی وصول مهریه ۲۰۰ سکه',
+        title: 'وصول مهریه از اجرای ثبت یا دادگاه؟',
+        plaque: 'دایره اجرای اسناد رسمی',
+        dialogue: 'بازرس! می‌خوام مهریه ۲۰۰ سکه‌ام رو که توی سند رسمی نکاحیه هست بگیرم. می‌تونم همین اول مستقیم برم دادگاه خانواده، یا باید اول بیام اجرای ثبت؟ مهلت ابلاغ اجرائیه به زوج چقدره؟',
+        miniGame: null,
+        options: [
+          { text: 'مراجعه بدوی به اجرای ثبت اجباری است (پس از ۶ ماه عدم دسترسی به اموال می‌توان به دادگاه رفت) و مهلت اجرای اجرائیه پس از ابلاغ ۱۰ روز است.', isCorrect: true },
+          { text: 'زوجه باید حتماً اول به دادگاه خانواده برود و اجرای ثبت فقط در صورت صدور حکم قطعی دادگاه وارد می‌شود.', isCorrect: false },
+          { text: 'اجرای ثبت فقط ظرف ۲ ماه می‌تواند اموال را بررسی کند و مهلت ابلاغ اجرائیه ۳۰ روز کامل است.', isCorrect: false },
+          { text: 'سند ازدواج سند عادی محسوب می‌شود و اساساً در دایره اجرای اسناد رسمی قابل اجرا نیست.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۳۶) و فصل سوم (پرونده ۴): مطالبه مهریه بدواً از طریق اجرای ثبت اجباری است (در صورت عدم دسترسی به اموال پس از ۶ ماه می‌توان به دادگاه رفت) و مهلت اجرای اجرائیه پس از ابلاغ ۱۰ روز است.'
+      },
+      {
+        id: 22,
+        zone: 'registry',
+        avatar: '🏦',
+        npcName: 'نماینده حقوقی بانک',
+        npcRole: 'مرتهن سند رهنی رسمی',
+        title: 'وصول طلب سند رهنی و ماده ۳۴!',
+        plaque: 'سند رهنی شماره ۹۱۰',
+        dialogue: 'بازرس! وام‌گیرنده اقساطش رو نپرداخته و ملکش در رهن رسمی بانکه. طبق «ماده ۳۴ اصلاحی قانون ثبت» چطور طلب بانک رو از عین مرهونه وصول کنیم؟',
+        miniGame: null,
+        options: [
+          { text: 'ملک مرهونه از طریق مزایده در اداره اجرای ثبت فروخته می‌شود، طلب مرتهن پرداخت و مازاد آن به راهن مسترد می‌گردد.', isCorrect: true },
+          { text: 'ملک مرهونه بدون برگزاری مزایده فوراً به نام بانک تملیک می‌شود و هیچ مازادی به راهن برنمی‌گردد.', isCorrect: false },
+          { text: 'بانک نمی‌تواند به اجرای ثبت برود و باید ابتدا در دادگاه کیفری دعوای کلاهبرداری مطرح کند.', isCorrect: false },
+          { text: 'ماده ۳۴ صرفاً برای اسناد ذمه‌ای مانند مهریه است و شامل اسناد وثیقه‌دار و رهنی نمی‌شود.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۳۵ - ماده ۳۴ اصلاحی قانون ثبت): در صورت عدم پرداخت دین، عین مرهونه از طریق مزایده در اداره اجرای ثبت به فروش رسیده و طلب مرتهن پرداخت و مازاد به راهن مسترد می‌شود.'
+      },
+      {
+        id: 23,
+        zone: 'registry',
+        avatar: '📋',
+        npcName: 'آقای شریعتی',
+        npcRole: 'متصرف فاقد سند رسمی',
+        title: 'مواد ۱۴۷ و ۱۴۸ منقضی شده یا قانون ۱۳۹۰؟',
+        plaque: 'هیأت حل اختلاف ثبتی',
+        dialogue: 'بازرس! مالک رسمی قبلی خونه‌ام سال‌ها پیش فوت کرده و به وراثش دسترسی ندارم. دوستم گفت برو طبق «مواد ۱۴۷ و ۱۴۸ قانون ثبت» درخواست سند بده! آیا این استناد امروز درسته؟',
+        miniGame: null,
+        options: [
+          { text: 'خیر؛ مواد ۱۴۷ و ۱۴۸ موقت بوده و منقضی شده‌اند؛ امروز باید بر اساس «قانون تعیین تکلیف ثبتی مصوب ۱۳۹۰» اقدام کرد.', isCorrect: true },
+          { text: 'بله؛ مواد ۱۴۷ و ۱۴۸ همچنان قانون زنده و اصلی برای صدور سند متصرفین فاقد سند است.', isCorrect: false },
+          { text: 'خیر؛ از سال ۱۳۹۰ به بعد هیچ قانونی برای صدور سند متصرفین فاقد سند وجود ندارد.', isCorrect: false },
+          { text: 'بله؛ اما فقط در صورتی که متصرف ابتدا ملک را به مدت ۱۰ روز در اجرای ثبت بازداشت کند.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۲۶) و فصل دوم (بند ۴): مواد ۱۴۷ و ۱۴۸ اصلاحی قانون ثبت منقضی شده‌اند و «قانون تعیین تکلیف وضعیت ثبتی اراضی و ساختمان‌های فاقد سند رسمی مصوب ۱۳۹۰» جایگزین آن‌هاست.'
+      },
+      {
+        id: 24,
+        zone: 'registry',
+        avatar: '🛂',
+        npcName: 'آقای تهرانی',
+        npcRole: 'مراجعه‌کننده اشتباهی!',
+        title: 'تغییر نام شناسنامه در سازمان ثبت اسناد؟!',
+        plaque: 'میز پذیرش اداره کل',
+        dialogue: 'سلام بازرس! اومدم اینجا اداره ثبت اسناد و املاک که شناسنامه نوزاد جدیدمون رو بگیرم و اسم فامیلی‌ام رو عوض کنم! چرا نگهبان بهم خندید؟',
+        miniGame: null,
+        options: [
+          { text: 'ثبت احوال شخصیه (ولادت، وفات و شناسنامه) زیر نظر سازمان ثبت احوال (وزارت کشور) است و خارج از صلاحیت سازمان ثبت اسناد است.', isCorrect: true },
+          { text: 'چون صدور شناسنامه فقط در صلاحیت هیأت نظارت استان و شورای عالی ثبت است نه میز پذیرش.', isCorrect: false },
+          { text: 'چون باید ابتدا پیش‌نویس شناسنامه را در سکوی کاتب توسط مشاور املاک ثبت می‌کرد.', isCorrect: false },
+          { text: 'چون سازمان ثبت اسناد زیرمجموعه وزارت کشور است و فقط روزهای زوج شناسنامه صادر می‌کند.', isCorrect: false }
+        ],
+        legalBasis: 'فصل دوم (بند ۲ - نکته آموزشی): ثبت احوال شخصیه (ولادت، وفات و شناسنامه) زیر نظر سازمان ثبت احوال وابسته به وزارت کشور بوده و از حوزه صلاحیت سازمان ثبت اسناد (وابسته به قوه قضائیه) خارج است.'
+      },
+      {
+        id: 25,
+        zone: 'registry',
+        avatar: '🔒',
+        npcName: 'متصدی دفتر بازداشتی',
+        npcRole: 'کارشناس توقیف املاک',
+        title: 'اثر حقوقی بازداشت رسمی ملک',
+        plaque: 'پلاک ۳۱۳ بازداشتی',
+        dialogue: 'بازرس! روی این پلاک به دستور اجرای ثبت «بازداشت ملک» ثبت شده، اما مالک اومده می‌گه می‌خوام همین امروز خونه رو بذارم رهن بانک یا بفروشم! قانون چی می‌گه؟',
+        miniGame: {
+          type: 'registry_query',
+          prompt: 'ستون بازداشت‌های پلاک ۳۱۳ را در سامانه ثبت بررسی کنید:',
+          finding: 'وضعیت پلاک ۳۱۳: بازداشت رسمی فعال به دستور دایره اجرای ثبت!'
+        },
+        options: [
+          { text: 'بازداشت ملک مانع از هرگونه نقل‌وانتقال، ترهین یا واگذاری بعدی ملک تا زمان رفع رسمی بازداشت می‌گردد.', isCorrect: true },
+          { text: 'مالک می‌تواند ملک بازداشتی را رهن بگذارد اما فقط حق فروش قطعی آن را ندارد.', isCorrect: false },
+          { text: 'بازداشت ملک صرفاً یک اخطار اخلاقی است و مانع تنظیم سند انتقال در دفترخانه نمی‌شود.', isCorrect: false },
+          { text: 'با گذشت ۱۰ روز از بازداشت، توقیف خودبه‌خود لغو شده و مالک آزادانه معامله می‌کند.', isCorrect: false }
+        ],
+        legalBasis: 'فصل اول (بند ۳۰ - بازداشت ملک): توقیف رسمی ملک نزد اداره ثبت به دستور مراجع قضایی یا اجرای ثبت که مانع هرگونه نقل‌وانتقال، ترهین یا واگذاری بعدی تا زمان رفع بازداشت می‌شود.'
+      }
+    ];
+
+    // ============================================================================
+    // وضعیت اصلی موتور بازی RPG
+    // ============================================================================
+    const Game = {
+      active: false,
+      canvas: null,
+      ctx: null,
+      miniCanvas: null,
+      miniCtx: null,
+      viewW: 800,
+      viewH: 600,
+      rafId: null,
+      lastFrameTime: 0,
+
+      studentId: '',
+      fullName: '',
+      trackingCode: '',
+      startedAt: '',
+
+      missions: [],
+      lives: MAX_LIVES,
+      completedCount: 0,
+      correctCount: 0,
+      wrongCount: 0,
+      mistakes: [],
+
+      player: {
+        x: 955,
+        y: 708,
+        r: 15,
+        speed: 235,
+        vx: 0,
+        vy: 0,
+        facing: 1,
+        walkPhase: 0
+      },
+      camera: { x: 955, y: 708 },
+      decorTrees: [],
+
+      keys: {},
+      joyVec: { x: 0, y: 0 },
+      nearbyNpc: null,
+      nearbyKazemi: false,
+
+      dialogOpen: false,
+      activeMission: null,
+      dialogAnswered: false,
+      miniGameDone: true,
+      renderedOptions: [],
+      timerId: null,
+      timeLeft: SECONDS_PER_MISSION
+    };
+
+    // ============================================================================
+    // چیدمان درختان، انتخاب متوازن ۱۰ مأموریت تصادفی و فیزیک برخورد
+    // ============================================================================
+    function buildWorldDecorations() {
+      const trees = [
+        // باغ عمو مراد
+        { x: 140, y: 240, r: 22, fruit: true }, { x: 350, y: 150, r: 25, fruit: true },
+        { x: 480, y: 155, r: 21, fruit: true }, { x: 740, y: 155, r: 24, fruit: true },
+        { x: 870, y: 185, r: 20, fruit: true }, { x: 155, y: 585, r: 24, fruit: true },
+        { x: 455, y: 590, r: 22, fruit: true }, { x: 675, y: 475, r: 19, fruit: true },
+        // محله مسکونی
+        { x: 1125, y: 145, r: 22, fruit: false }, { x: 1320, y: 140, r: 20, fruit: false },
+        { x: 1560, y: 145, r: 23, fruit: false }, { x: 1890, y: 380, r: 24, fruit: false },
+        { x: 1650, y: 575, r: 21, fruit: false }, { x: 1110, y: 610, r: 19, fruit: false },
+        // محله تجاری و اداره ثبت
+        { x: 115, y: 895, r: 20, fruit: false }, { x: 865, y: 895, r: 20, fruit: false },
+        { x: 420, y: 1425, r: 22, fruit: false }, { x: 1135, y: 895, r: 21, fruit: false },
+        { x: 1885, y: 920, r: 23, fruit: false }, { x: 1880, y: 1455, r: 22, fruit: false }
+      ];
+      Game.decorTrees = trees;
+    }
+
+    function pickBalancedRandomMissions() {
+      // انتخاب تصادفی و متوازن ۱۰ پرونده از بانک ۲۵ تایی (هر ۴ منطقه پوشش داده می‌شود)
+      const byZone = { farm: [], neighborhood: [], agency: [], registry: [] };
+      fisherYatesShuffle(SCENARIOS).forEach(sc => {
+        if (byZone[sc.zone]) byZone[sc.zone].push(sc);
+      });
+
+      const chosen = [];
+      const quotas = [
+        { z: 'farm', n: 3 },
+        { z: 'neighborhood', n: 2 },
+        { z: 'agency', n: 2 },
+        { z: 'registry', n: 3 }
+      ];
+
+      quotas.forEach(q => {
+        const spots = fisherYatesShuffle(ZONE_SPAWN_SPOTS[q.z]);
+        const list = byZone[q.z].slice(0, q.n);
+        list.forEach((sc, idx) => {
+          const spot = spots[idx % spots.length];
+          chosen.push({
+            ...sc,
+            x: spot.x,
+            y: spot.y,
+            status: 'pending'
+          });
+        });
+      });
+
+      return fisherYatesShuffle(chosen).slice(0, MISSIONS_PER_RUN);
+    }
+
+    function resizeWorldCanvas() {
+      if (!Game.canvas) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = Game.canvas.parentElement
+        ? Game.canvas.parentElement.getBoundingClientRect()
+        : { width: window.innerWidth, height: window.innerHeight };
+      const w = Math.max(320, Math.round(rect.width || window.innerWidth));
+      const h = Math.max(320, Math.round(rect.height || window.innerHeight));
+      Game.viewW = w;
+      Game.viewH = h;
+      Game.canvas.width = Math.round(w * dpr);
+      Game.canvas.height = Math.round(h * dpr);
+      Game.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function isPointBlocked(nx, ny, r) {
+      // مرز بیرونی نقشه
+      if (nx < 34 + r || nx > WORLD_W - 34 - r || ny < 34 + r || ny > WORLD_H - 34 - r) {
+        return true;
+      }
+
+      // برخورد با نهر آب (y بین 758 تا 802) مگر روی یکی از ۳ پل
+      if (ny + r > 758 && ny - r < 802) {
+        const onBridge =
+          (nx > 438 && nx < 532) ||
+          (nx > 942 && nx < 1058) ||
+          (nx > 1478 && nx < 1572);
+        if (!onBridge) return true;
+      }
+
+      // برخورد با ساختمان‌ها و موانع
+      for (let i = 0; i < WORLD_OBSTACLES.length; i++) {
+        const b = WORLD_OBSTACLES[i];
+        if (nx + r > b.x && nx - r < b.x + b.w && ny + r > b.y && ny - r < b.y + b.h) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function getNearestActiveMission() {
+      let best = null;
+      let bestDist = Infinity;
+      for (let i = 0; i < Game.missions.length; i++) {
+        const m = Game.missions[i];
+        if (m.status !== 'pending') continue;
+        const d = Math.hypot(m.x - Game.player.x, m.y - Game.player.y);
+        if (d < bestDist) {
+          bestDist = d;
+          best = m;
+        }
+      }
+      return { mission: best, dist: bestDist };
+    }
+
+    function updateWorld(dt) {
+      if (Game.dialogOpen) return;
+
+      // دریافت ورودی حرکتی از کیبورد و جوی‌استیک
+      let ix = Game.joyVec.x;
+      let iy = Game.joyVec.y;
+
+      if (Game.keys['ArrowLeft'] || Game.keys['KeyA']) ix -= 1;
+      if (Game.keys['ArrowRight'] || Game.keys['KeyD']) ix += 1;
+      if (Game.keys['ArrowUp'] || Game.keys['KeyW']) iy -= 1;
+      if (Game.keys['ArrowDown'] || Game.keys['KeyS']) iy += 1;
+
+      const mag = Math.hypot(ix, iy);
+      if (mag > 1) {
+        ix /= mag;
+        iy /= mag;
+      }
+
+      const speed = Game.player.speed;
+      const dx = ix * speed * dt;
+      const dy = iy * speed * dt;
+
+      // حرکت جداگانه روی محور X و Y برای سر خوردن نرم کنار دیوارها
+      if (dx !== 0 && !isPointBlocked(Game.player.x + dx, Game.player.y, Game.player.r)) {
+        Game.player.x += dx;
+      }
+      if (dy !== 0 && !isPointBlocked(Game.player.x, Game.player.y + dy, Game.player.r)) {
+        Game.player.y += dy;
+      }
+
+      if (Math.abs(ix) > 0.08) Game.player.facing = ix >= 0 ? 1 : -1;
+      if (mag > 0.1) {
+        Game.player.walkPhase += dt * 11;
+      }
+
+      // دنبال کردن نرم دوربین
+      const lerp = Math.min(1, dt * 8);
+      Game.camera.x += (Game.player.x - Game.camera.x) * lerp;
+      Game.camera.y += (Game.player.y - Game.camera.y) * lerp;
+
+      // محدود کردن دوربین به لبه‌های نقشه
+      const halfW = Game.viewW / 2;
+      const halfH = Game.viewH / 2;
+      Game.camera.x = Math.max(halfW, Math.min(WORLD_W - halfW, Game.camera.x));
+      Game.camera.y = Math.max(halfH, Math.min(WORLD_H - halfH, Game.camera.y));
+
+      // بررسی نزدیکی به دفتر وکالت دکتر طیب کاظمی و کاراکترهای مأموریت فعال
+      const { mission: nearest, dist } = getNearestActiveMission();
+      const distKazemi = Math.hypot(KAZEMI_MODULE.x - Game.player.x, KAZEMI_MODULE.y - Game.player.y);
+      const guideEl = document.getElementById('hud-mission-guide');
+      const interactBtn = document.getElementById('btn-interact');
+      const interactTxt = document.getElementById('btn-interact-text');
+      const nearbyPill = document.getElementById('nearby-npc-pill');
+
+      if (nearest) {
+        const meters = Math.max(1, Math.round(dist / 12));
+        guideEl.textContent = `مقصد بعدی: ${nearest.npcName} (${ZONES[nearest.zone].shortName} — ${toFa(meters)} متر)`;
+      } else {
+        guideEl.textContent = 'تمام مأموریت‌ها انجام شد!';
+      }
+
+      if (distKazemi <= 96 && (!nearest || distKazemi <= dist)) {
+        Game.nearbyKazemi = true;
+        Game.nearbyNpc = null;
+        interactBtn.disabled = false;
+        interactBtn.className = 'btn-arcade interact-pulse px-5 py-4 rounded-2xl bg-gradient-to-l from-indigo-600 via-indigo-500 to-amber-500 border-2 border-amber-200 text-white font-black text-sm shadow-2xl flex items-center gap-2 transition-all';
+        interactTxt.textContent = 'سوال از دکتر کاظمی ⚖️';
+        nearbyPill.textContent = '👨‍⚖️ دفتر وکالت دکتر طیب کاظمی';
+        nearbyPill.classList.remove('hidden');
+      } else if (nearest && dist <= 92) {
+        Game.nearbyKazemi = false;
+        Game.nearbyNpc = nearest;
+        interactBtn.disabled = false;
+        interactBtn.className = 'btn-arcade interact-pulse px-5 py-4 rounded-2xl bg-gradient-to-l from-amber-500 to-amber-400 border-2 border-amber-100 text-slate-950 font-black text-sm shadow-2xl flex items-center gap-2 transition-all';
+        interactTxt.textContent = 'گفتگو و بازرسی!';
+        nearbyPill.textContent = `${nearest.avatar} ${nearest.npcName}`;
+        nearbyPill.classList.remove('hidden');
+      } else {
+        Game.nearbyKazemi = false;
+        Game.nearbyNpc = null;
+        interactBtn.disabled = true;
+        interactBtn.className = 'btn-arcade px-5 py-4 rounded-2xl bg-slate-900/80 border-2 border-slate-700 text-slate-400 font-black text-sm shadow-2xl flex items-center gap-2 transition-all';
+        interactTxt.textContent = 'به «!» یا دکتر کاظمی نزدیک شوید';
+        nearbyPill.classList.add('hidden');
+      }
+    }
+
+    // ============================================================================
+    // رندر دنیای گرافیکی ۲D RPG روی Canvas + Minimap زنده
+    // ============================================================================
+    function drawWorld(now) {
+      const ctx = Game.ctx;
+      if (!ctx) return;
+      const w = Game.viewW;
+      const h = Game.viewH;
+      const t = now * 0.001;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.save();
+      ctx.translate(Math.round(w / 2 - Game.camera.x), Math.round(h / 2 - Game.camera.y));
+
+      // ۱. پس‌زمینه ۴ منطقه متصل
+      ctx.fillStyle = '#2e5c2b';
+      ctx.fillRect(0, 0, 1000, 800);
+      ctx.fillStyle = 'rgba(133, 94, 48, 0.35)';
+      for (let i = 0; i < 6; i++) {
+        ctx.fillRect(210, 470 + i * 26, 220, 13);
+      }
+
+      ctx.fillStyle = '#3f593b';
+      ctx.fillRect(1000, 0, 1000, 800);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.strokeRect(1280, 290, 340, 220);
+      ctx.beginPath();
+      ctx.moveTo(1393, 290); ctx.lineTo(1393, 510);
+      ctx.moveTo(1506, 290); ctx.lineTo(1506, 510);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(0, 800, 1000, 800);
+      ctx.fillStyle = '#3b4a60';
+      for (let gx = 40; gx < 960; gx += 80) {
+        for (let gy = 840; gy < 1560; gy += 80) {
+          ctx.fillRect(gx, gy, 74, 74);
+        }
+      }
+
+      ctx.fillStyle = '#2d3748';
+      ctx.fillRect(1000, 800, 1000, 800);
+      ctx.strokeStyle = 'rgba(251, 191, 36, 0.14)';
+      ctx.lineWidth = 1;
+      for (let gx = 1000; gx <= 2000; gx += 60) {
+        ctx.beginPath(); ctx.moveTo(gx, 800); ctx.lineTo(gx, 1600); ctx.stroke();
+      }
+      for (let gy = 800; gy <= 1600; gy += 60) {
+        ctx.beginPath(); ctx.moveTo(1000, gy); ctx.lineTo(2000, gy); ctx.stroke();
+      }
+
+      // ۲. جاده اصلی عمودی و افقی متصل‌کننده مناطق
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(935, 0, 130, WORLD_H);
+      ctx.fillRect(0, 685, WORLD_W, 70);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3;
+      ctx.setLineDash([18, 16]);
+      ctx.beginPath();
+      ctx.moveTo(1000, 0); ctx.lineTo(1000, WORLD_H);
+      ctx.moveTo(0, 720); ctx.lineTo(WORLD_W, 720);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // ۳. نهر آب روان افقی
+      ctx.fillStyle = '#0284c7';
+      ctx.fillRect(0, 758, WORLD_W, 44);
+      ctx.strokeStyle = 'rgba(186, 230, 253, 0.55)';
+      ctx.lineWidth = 2;
+      const waveOffset = (t * 42) % 80;
+      for (let wx = -80; wx < WORLD_W + 80; wx += 80) {
+        ctx.beginPath();
+        ctx.moveTo(wx + waveOffset, 772);
+        ctx.quadraticCurveTo(wx + waveOffset + 20, 766, wx + waveOffset + 40, 772);
+        ctx.moveTo(wx + waveOffset + 15, 790);
+        ctx.quadraticCurveTo(wx + waveOffset + 35, 784, wx + waveOffset + 55, 790);
+        ctx.stroke();
+      }
+
+      // پل‌های چوبی و جاده روی نهر
+      const bridges = [
+        { x: 430, w: 110, wood: true },
+        { x: 935, w: 130, wood: false },
+        { x: 1470, w: 110, wood: true }
+      ];
+      bridges.forEach(br => {
+        ctx.fillStyle = br.wood ? '#92400e' : '#64748b';
+        ctx.fillRect(br.x, 750, br.w, 60);
+        ctx.strokeStyle = br.wood ? '#fde68a' : '#cbd5e1';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(br.x, 750, br.w, 60);
+        if (br.wood) {
+          ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+          ctx.lineWidth = 2;
+          for (let px = br.x + 14; px < br.x + br.w; px += 14) {
+            ctx.beginPath(); ctx.moveTo(px, 750); ctx.lineTo(px, 810); ctx.stroke();
+          }
+        }
+      });
+
+      // تابلوهای مناطق روی زمین
+      drawGroundBanner(ctx, 490, 78, '🌾 مزرعه و باغ عمو مراد', '#14532d');
+      drawGroundBanner(ctx, 1480, 78, '🏘️ محله مسکونی و زمین ورثه‌ای', '#78350f');
+      drawGroundBanner(ctx, 460, 1525, '🏢 بنگاه املاک و دفترخانه کاتب', '#0c4a6e');
+      drawGroundBanner(ctx, 1500, 1525, '🏛️ اداره کل ثبت و دایره اجرا', '#4c1d95');
+
+      // بزغاله بامزه کنار دیوار باغ عمو مراد!
+      ctx.font = '24px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🐐', 622 + Math.sin(t * 2) * 4, 248);
+
+      // ۴. رسم ساختمان‌ها و موانع
+      WORLD_OBSTACLES.forEach(b => drawBuilding(ctx, b, t));
+
+      // ۵. رسم درخت‌ها با تکان ملایم باد
+      Game.decorTrees.forEach(tr => {
+        const sway = Math.sin(t * 1.8 + tr.x * 0.02) * 2.5;
+        ctx.fillStyle = 'rgba(0,0,0,0.28)';
+        ctx.beginPath();
+        ctx.ellipse(tr.x + 4, tr.y + 10, tr.r * 0.9, tr.r * 0.55, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(tr.x - 4, tr.y, 8, 12);
+
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath();
+        ctx.arc(tr.x + sway, tr.y - 4, tr.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath();
+        ctx.arc(tr.x - 4 + sway, tr.y - 9, tr.r * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (tr.fruit) {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(tr.x + 6 + sway, tr.y - 4, 3, 0, Math.PI * 2);
+          ctx.arc(tr.x - 7 + sway, tr.y + 1, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      });
+
+      // ۶. رسم شخصیت‌های مأموریت (NPCs) و استاد کت‌وشلواری دکتر طیب کاظمی
+      Game.missions.forEach(m => drawNpcCharacter(ctx, m, t));
+      drawDrKazemiCharacter(ctx, t);
+
+      // ۷. رسم شخصیت بازیکن (بازرس کاداستر) و فلش جهت‌یابی
+      drawPlayerCharacter(ctx, t);
+      drawCompassArrow(ctx, t);
+
+      // کادر مرزی کل دنیای بازی
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(12, 12, WORLD_W - 24, WORLD_H - 24);
+
+      ctx.restore();
+
+      // ۸. رندر نقشه کوچک (Minimap)
+      drawMinimap(t);
+    }
+
+    function drawGroundBanner(ctx, x, y, text, bgColor) {
+      ctx.save();
+      ctx.font = 'bold 14px Vazirmatn, sans-serif';
+      const tw = ctx.measureText(text).width + 26;
+      ctx.fillStyle = bgColor;
+      ctx.globalAlpha = 0.85;
+      roundRect(ctx, x - tw / 2, y - 15, tw, 30, 10);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = 'rgba(253, 224, 71, 0.7)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#fef3c7';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y + 1);
+      ctx.restore();
+    }
+
+    function drawBuilding(ctx, b, t) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+      roundRect(ctx, b.x + 6, b.y + 8, b.w, b.h, 10);
+      ctx.fill();
+
+      if (b.kind === 'pond' || b.kind === 'fountain') {
+        ctx.fillStyle = '#0369a1';
+        roundRect(ctx, b.x, b.y, b.w, b.h, b.kind === 'fountain' ? 46 : 16);
+        ctx.fill();
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        const r = 10 + ((t * 18) % 28);
+        ctx.strokeStyle = 'rgba(186, 230, 253, 0.65)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(b.x + b.w / 2, b.y + b.h / 2, r, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (b.kind === 'crooked_wall') {
+        ctx.fillStyle = '#b45309';
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.strokeStyle = '#ef4444';
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 4]);
+        ctx.strokeRect(b.x - 10, b.y - 4, b.w + 20, b.h + 8);
+        ctx.setLineDash([]);
+      } else if (b.kind === 'plot_fence') {
+        ctx.fillStyle = 'rgba(217, 119, 6, 0.25)';
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(b.x, b.y, b.w, b.h);
+      } else if (b.kind === 'kazemi_office') {
+        ctx.fillStyle = '#fef3c7';
+        roundRect(ctx, b.x, b.y, b.w, b.h, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = '#1e1b4b';
+        roundRect(ctx, b.x + 6, b.y + 6, b.w - 12, b.h - 28, 9);
+        ctx.fill();
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(b.x + 16, b.y + b.h - 22, 10, 22);
+        ctx.fillRect(b.x + b.w - 26, b.y + b.h - 22, 10, 22);
+
+        ctx.fillStyle = '#78350f';
+        ctx.fillRect(b.x + b.w / 2 - 16, b.y + b.h - 22, 32, 22);
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(b.x + b.w / 2 - 16, b.y + b.h - 22, 32, 22);
+
+        ctx.font = '18px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('⚖️', b.x + b.w / 2, b.y + 26);
+      } else {
+        const palettes = {
+          house_farm: { wall: '#fef3c7', roof: '#b45309' },
+          house_res: { wall: '#e2e8f0', roof: '#475569' },
+          agency_bldg: { wall: '#fee2e2', roof: '#b91c1c' },
+          notary_bldg: { wall: '#d1fae5', roof: '#047857' },
+          park_kiosk: { wall: '#e0f2fe', roof: '#0369a1' },
+          registry_bldg: { wall: '#fef9c3', roof: '#1e3a8a' },
+          exec_bldg: { wall: '#ede9fe', roof: '#5b21b6' }
+        };
+        const pal = palettes[b.kind] || { wall: '#e2e8f0', roof: '#334155' };
+
+        ctx.fillStyle = pal.wall;
+        roundRect(ctx, b.x, b.y, b.w, b.h, 10);
+        ctx.fill();
+
+        ctx.fillStyle = pal.roof;
+        roundRect(ctx, b.x + 6, b.y + 6, b.w - 12, b.h - 26, 8);
+        ctx.fill();
+
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(b.x + b.w / 2 - 14, b.y + b.h - 20, 28, 20);
+      }
+
+      if (b.label) {
+        ctx.font = b.kind === 'kazemi_office' ? '900 12px Vazirmatn, sans-serif' : 'bold 12px Vazirmatn, sans-serif';
+        ctx.fillStyle = b.kind === 'kazemi_office' ? '#fde047' : '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = 'rgba(0,0,0,0.9)';
+        ctx.shadowBlur = 4;
+        ctx.fillText(b.label, b.x + b.w / 2, b.kind === 'kazemi_office' ? b.y + b.h / 2 + 5 : b.y + b.h / 2 - 4);
+      }
+      ctx.restore();
+    }
+
+    function drawDrKazemiCharacter(ctx, t) {
+      const k = KAZEMI_MODULE;
+      const bob = Math.sin(t * 2.8) * 1.8;
+      const isNear = Game.nearbyKazemi;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(k.x, k.y + 12, isNear ? 34 + Math.sin(t * 7) * 4 : 26 + Math.sin(t * 3) * 2, 0, Math.PI * 2);
+      ctx.fillStyle = isNear ? 'rgba(251, 191, 36, 0.38)' : 'rgba(99, 102, 241, 0.22)';
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = isNear ? 3 : 2;
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.42)';
+      ctx.beginPath();
+      ctx.ellipse(k.x, k.y + 17, 15, 7.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(k.x - 6, k.y + 15, 4, 0, Math.PI * 2);
+      ctx.arc(k.x + 6, k.y + 15, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#0f172a';
+      roundRect(ctx, k.x - 15, k.y - 6 + bob, 30, 23, 8);
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(k.x - 6, k.y - 5 + bob);
+      ctx.lineTo(k.x + 6, k.y - 5 + bob);
+      ctx.lineTo(k.x, k.y + 7 + bob);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#dc2626';
+      ctx.beginPath();
+      ctx.moveTo(k.x - 2, k.y - 4 + bob);
+      ctx.lineTo(k.x + 2, k.y - 4 + bob);
+      ctx.lineTo(k.x + 3, k.y + 9 + bob);
+      ctx.lineTo(k.x, k.y + 13 + bob);
+      ctx.lineTo(k.x - 3, k.y + 9 + bob);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#78350f';
+      roundRect(ctx, k.x + 14, k.y + 5 + bob, 11, 9, 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath();
+      ctx.arc(k.x, k.y - 15 + bob, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(k.x, k.y - 19 + bob, 12, Math.PI, 0);
+      ctx.fill();
+
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 1.6;
+      ctx.strokeRect(k.x - 8, k.y - 16 + bob, 6, 4);
+      ctx.strokeRect(k.x + 2, k.y - 16 + bob, 6, 4);
+      ctx.beginPath();
+      ctx.moveTo(k.x - 2, k.y - 14 + bob);
+      ctx.lineTo(k.x + 2, k.y - 14 + bob);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(k.x, k.y - 10 + bob, 3.5, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      const badgeY = k.y - 44 + Math.sin(t * 5) * 3;
+      ctx.fillStyle = '#1e1b4b';
+      ctx.beginPath();
+      ctx.arc(k.x, badgeY, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.font = '14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('⚖️', k.x, badgeY + 1);
+
+      const chatterIdx = Math.floor(t / 4.2) % k.idleChatter.length;
+      const chatter = k.idleChatter[chatterIdx];
+      ctx.font = 'bold 10px Vazirmatn, sans-serif';
+      const cw = ctx.measureText(chatter).width + 16;
+      ctx.fillStyle = 'rgba(254, 243, 199, 0.96)';
+      roundRect(ctx, k.x - cw / 2, badgeY - 34, cw, 20, 8);
+      ctx.fill();
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.fillStyle = '#1e293b';
+      ctx.fillText(chatter, k.x, badgeY - 23);
+
+      ctx.font = '900 11px Vazirmatn, sans-serif';
+      const nameTag = 'دکتر طیب کاظمی';
+      const nw = ctx.measureText(nameTag).width + 16;
+      ctx.fillStyle = '#1e1b4b';
+      roundRect(ctx, k.x - nw / 2, k.y + 20, nw, 20, 7);
+      ctx.fill();
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = '#fde047';
+      ctx.fillText(nameTag, k.x, k.y + 31);
+
+      ctx.restore();
+    }
+
+    function drawNpcCharacter(ctx, m, t) {
+      const isPending = m.status === 'pending';
+      const isNear = Game.nearbyNpc && Game.nearbyNpc.id === m.id;
+      const bob = Math.sin(t * 3.5 + m.id) * 1.5;
+
+      ctx.save();
+      // هاله زیر پا
+      ctx.beginPath();
+      ctx.arc(m.x, m.y + 10, isNear ? 30 + Math.sin(t * 8) * 3 : 20, 0, Math.PI * 2);
+      if (isPending) {
+        ctx.fillStyle = isNear ? 'rgba(251, 191, 36, 0.35)' : 'rgba(251, 191, 36, 0.16)';
+        ctx.strokeStyle = '#fbbf24';
+      } else if (m.status === 'correct') {
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.22)';
+        ctx.strokeStyle = '#10b981';
+      } else {
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+        ctx.strokeStyle = '#ef4444';
+      }
+      ctx.fill();
+      ctx.lineWidth = isNear ? 3 : 1.5;
+      ctx.stroke();
+
+      // سایه و بدنه
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      ctx.beginPath();
+      ctx.ellipse(m.x, m.y + 15, 13, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = isPending ? '#1e293b' : '#334155';
+      roundRect(ctx, m.x - 13, m.y - 6 + bob, 26, 20, 8);
+      ctx.fill();
+
+      // دایره آواتار کاراکتر
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(m.x, m.y - 12 + bob, 14, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = isPending ? '#fbbf24' : (m.status === 'correct' ? '#10b981' : '#ef4444');
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.font = '18px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(m.avatar, m.x, m.y - 11 + bob);
+
+      // علامت مأموریت (!) یا تیک/ضربدر بالای سر
+      const markY = m.y - 38 + Math.sin(t * 5.5 + m.id) * 3.5;
+      ctx.beginPath();
+      ctx.arc(m.x, markY, 11, 0, Math.PI * 2);
+      ctx.fillStyle = isPending ? '#fbbf24' : (m.status === 'correct' ? '#10b981' : '#ef4444');
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.font = '900 13px Vazirmatn, sans-serif';
+      ctx.fillStyle = isPending ? '#0f172a' : '#ffffff';
+      ctx.fillText(isPending ? '!' : (m.status === 'correct' ? '✓' : '✕'), m.x, markY + 1);
+
+      // نام کاراکتر پایین پا
+      ctx.font = 'bold 10px Vazirmatn, sans-serif';
+      const nw = ctx.measureText(m.npcName).width + 12;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+      roundRect(ctx, m.x - nw / 2, m.y + 18, nw, 17, 6);
+      ctx.fill();
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillText(m.npcName, m.x, m.y + 27);
+
+      ctx.restore();
+    }
+
+    function drawPlayerCharacter(ctx, t) {
+      const p = Game.player;
+      const step = Math.sin(p.walkPhase) * 3;
+
+      ctx.save();
+      // سایه زمین
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+      ctx.beginPath();
+      ctx.ellipse(p.x, p.y + 16, 14, 7, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // پاها
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(p.x - 5, p.y + 13 + step, 4.5, 0, Math.PI * 2);
+      ctx.arc(p.x + 5, p.y + 13 - step, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // جلیقه سبز کاداستر بازرس
+      ctx.fillStyle = '#059669';
+      roundRect(ctx, p.x - 14, p.y - 6, 28, 20, 8);
+      ctx.fill();
+      ctx.strokeStyle = '#fde047';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // خط شبرنگ جلیقه
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(p.x - 12, p.y + 2, 24, 3);
+
+      // سر و کلاه بازرس کاداستر
+      ctx.fillStyle = '#fed7aa';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y - 14, 12, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // چشم‌ها
+      ctx.fillStyle = '#0f172a';
+      const eyeOffset = p.facing * 2.5;
+      ctx.beginPath();
+      ctx.arc(p.x - 3.5 + eyeOffset, p.y - 14, 1.8, 0, Math.PI * 2);
+      ctx.arc(p.x + 3.5 + eyeOffset, p.y - 14, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // کلاه زرد مهندسی/کاداستر
+      ctx.fillStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y - 18, 12, Math.PI, 0);
+      ctx.fill();
+      ctx.fillRect(p.x - 14, p.y - 19, 28, 4);
+
+      // برچسب «بازرس»
+      ctx.font = '900 10px Vazirmatn, sans-serif';
+      ctx.fillStyle = 'rgba(6, 78, 59, 0.9)';
+      roundRect(ctx, p.x - 22, p.y + 20, 44, 16, 6);
+      ctx.fill();
+      ctx.fillStyle = '#a7f3d0';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('بازرس', p.x, p.y + 29);
+
+      ctx.restore();
+    }
+
+    function drawCompassArrow(ctx, t) {
+      const { mission, dist } = getNearestActiveMission();
+      if (!mission || dist < 85) return;
+
+      const angle = Math.atan2(mission.y - Game.player.y, mission.x - Game.player.x);
+      const orbitR = 40 + Math.sin(t * 6) * 3;
+      const ax = Game.player.x + Math.cos(angle) * orbitR;
+      const ay = Game.player.y + Math.sin(angle) * orbitR;
+
+      ctx.save();
+      ctx.translate(ax, ay);
+      ctx.rotate(angle);
+      ctx.fillStyle = '#fbbf24';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(11, 0);
+      ctx.lineTo(-7, -7);
+      ctx.lineTo(-3, 0);
+      ctx.lineTo(-7, 7);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawMinimap(t) {
+      const mc = Game.miniCtx;
+      if (!mc || !Game.miniCanvas) return;
+      const mw = Game.miniCanvas.width;
+      const mh = Game.miniCanvas.height;
+      const sx = mw / WORLD_W;
+      const sy = mh / WORLD_H;
+
+      mc.clearRect(0, 0, mw, mh);
+
+      // ۴ منطقه نقشه کوچک
+      mc.fillStyle = '#1f4d24';
+      mc.fillRect(0, 0, mw / 2, mh / 2);
+      mc.fillStyle = '#3b4f33';
+      mc.fillRect(mw / 2, 0, mw / 2, mh / 2);
+      mc.fillStyle = '#2b384c';
+      mc.fillRect(0, mh / 2, mw / 2, mh / 2);
+      mc.fillStyle = '#272f42';
+      mc.fillRect(mw / 2, mh / 2, mw / 2, mh / 2);
+
+      // نهر آب و جاده
+      mc.fillStyle = '#0284c7';
+      mc.fillRect(0, 758 * sy, mw, 44 * sy + 1);
+      mc.fillStyle = '#64748b';
+      mc.fillRect(935 * sx, 0, 130 * sx, mh);
+
+      // نقاط مأموریت‌ها
+      Game.missions.forEach(m => {
+        if (m.status === 'pending') {
+          mc.fillStyle = Math.sin(t * 6) > 0 ? '#fbbf24' : '#f59e0b';
+          mc.beginPath();
+          mc.arc(m.x * sx, m.y * sy, 3.2, 0, Math.PI * 2);
+          mc.fill();
+        } else {
+          mc.fillStyle = m.status === 'correct' ? '#10b981' : '#ef4444';
+          mc.beginPath();
+          mc.arc(m.x * sx, m.y * sy, 2.2, 0, Math.PI * 2);
+          mc.fill();
+        }
+      });
+
+      // نقطه طلایی دفتر وکالت دکتر کاظمی روی نقشه کوچک
+      mc.fillStyle = '#fde047';
+      mc.strokeStyle = '#4338ca';
+      mc.lineWidth = 1.5;
+      mc.beginPath();
+      mc.arc(KAZEMI_MODULE.x * sx, KAZEMI_MODULE.y * sy, 4.2, 0, Math.PI * 2);
+      mc.fill();
+      mc.stroke();
+
+      // نقطه بازیکن
+      mc.fillStyle = '#ffffff';
+      mc.strokeStyle = '#059669';
+      mc.lineWidth = 2;
+      mc.beginPath();
+      mc.arc(Game.player.x * sx, Game.player.y * sy, 4, 0, Math.PI * 2);
+      mc.fill();
+      mc.stroke();
+    }
+
+    function roundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function gameLoop(now) {
+      const dt = Math.min(0.05, (now - (Game.lastFrameTime || now)) / 1000);
+      Game.lastFrameTime = now;
+      if (Game.active) {
+        updateWorld(dt);
+        drawWorld(now);
+      }
+      Game.rafId = requestAnimationFrame(gameLoop);
+    }
+
+    // ============================================================================
+    // کنترلر جوی‌استیک لمسی (موبایل + درگ موس) و کیبورد
+    // ============================================================================
+    function initControls() {
+      const zone = document.getElementById('joystick-zone');
+      const base = document.getElementById('joystick-base');
+      const knob = document.getElementById('joystick-knob');
+      const maxRadius = 38;
+      let activeTouchId = null;
+      let mouseDragging = false;
+
+      function updateJoy(clientX, clientY) {
+        const rect = base.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const dist = Math.hypot(dx, dy);
+        if (dist > maxRadius) {
+          dx = (dx / dist) * maxRadius;
+          dy = (dy / dist) * maxRadius;
+        }
+        knob.style.transform = `translate(${dx}px, ${dy}px)`;
+        Game.joyVec.x = dx / maxRadius;
+        Game.joyVec.y = dy / maxRadius;
+      }
+
+      function resetJoy() {
+        activeTouchId = null;
+        mouseDragging = false;
+        knob.style.transform = 'translate(0px, 0px)';
+        Game.joyVec.x = 0;
+        Game.joyVec.y = 0;
+      }
+
+      zone.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        SFX.init();
+        if (activeTouchId === null && e.changedTouches.length > 0) {
+          const t = e.changedTouches[0];
+          activeTouchId = t.identifier;
+          updateJoy(t.clientX, t.clientY);
+        }
+      }, { passive: false });
+
+      zone.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        for (let i = 0; i < e.touches.length; i++) {
+          if (e.touches[i].identifier === activeTouchId) {
+            updateJoy(e.touches[i].clientX, e.touches[i].clientY);
+            break;
+          }
+        }
+      }, { passive: false });
+
+      zone.addEventListener('touchend', (e) => {
+        for (let i = 0; i < e.changedTouches.length; i++) {
+          if (e.changedTouches[i].identifier === activeTouchId) {
+            resetJoy();
+            break;
+          }
+        }
+      });
+      zone.addEventListener('touchcancel', resetJoy);
+
+      zone.addEventListener('mousedown', (e) => {
+        SFX.init();
+        mouseDragging = true;
+        updateJoy(e.clientX, e.clientY);
+      });
+      window.addEventListener('mousemove', (e) => {
+        if (mouseDragging) updateJoy(e.clientX, e.clientY);
+      });
+      window.addEventListener('mouseup', () => {
+        if (mouseDragging) resetJoy();
+      });
+
+      window.addEventListener('keydown', (e) => {
+        Game.keys[e.code] = true;
+        if (Game.active && !Game.dialogOpen && (e.code === 'Space' || e.code === 'Enter')) {
+          if (Game.nearbyKazemi) {
+            e.preventDefault();
+            openKazemiOffice();
+          } else if (Game.nearbyNpc) {
+            e.preventDefault();
+            openMissionDialog(Game.nearbyNpc);
+          }
+        }
+      });
+      window.addEventListener('keyup', (e) => {
+        Game.keys[e.code] = false;
+      });
+
+      document.getElementById('btn-interact').addEventListener('click', () => {
+        if (Game.dialogOpen) return;
+        if (Game.nearbyKazemi) {
+          openKazemiOffice();
+        } else if (Game.nearbyNpc) {
+          openMissionDialog(Game.nearbyNpc);
+        }
+      });
+
+      document.getElementById('btn-kazemi-corner').addEventListener('click', () => {
+        if (Game.dialogOpen) return;
+        const d = Math.hypot(KAZEMI_MODULE.x - Game.player.x, KAZEMI_MODULE.y - Game.player.y);
+        if (d <= 150) {
+          openKazemiOffice();
+        } else {
+          const meters = Math.max(1, Math.round(d / 12));
+          showModal(
+            '⚖️ دفتر وکالت دکتر طیب کاظمی',
+            `<p>دکتر طیب کاظمی با کت‌وشلوار درست کنار <strong>چهارراه مرکزی شهر</strong> جلوی دفتر وکالت ایستاده است!</p>
+             <p class="mt-2">📍 فاصله شما تا استاد: <strong class="text-amber-300">${toFa(meters)} متر</strong> (نقطه طلاییِ دورآبی روی نقشه کوچک).</p>
+             <p class="mt-1 text-emerald-300">نزدیکش بروید و روی دکمه <strong>«سوال از دکتر کاظمی ⚖️»</strong> بزنید تا سوال‌های کوتاه را بپرسید!</p>`
+          );
+        }
+      });
+
+      document.getElementById('btn-close-kazemi-x').addEventListener('click', closeKazemiOffice);
+      document.getElementById('btn-leave-kazemi-office').addEventListener('click', closeKazemiOffice);
+      document.getElementById('btn-close-kazemi-toast').addEventListener('click', () => {
+        document.getElementById('kazemi-welcome-toast').classList.add('hidden');
+      });
+
+      document.getElementById('btn-minimap-guide').addEventListener('click', () => {
+        const { mission, dist } = getNearestActiveMission();
+        if (!mission) return;
+        const meters = Math.max(1, Math.round(dist / 12));
+        showModal(
+          '🧭 راهنمای عملیات میدانی',
+          `<p>نزدیک‌ترین مأموریت فعال شما در منطقه <strong class="text-emerald-300">${ZONES[mission.zone].name}</strong> قرار دارد.</p>
+           <p class="mt-2">👤 کاراکتر: <strong class="text-amber-300">${mission.avatar} ${mission.npcName}</strong> (${mission.npcRole})</p>
+           <p class="mt-1">📏 فاصله فعلی: <strong>${toFa(meters)} متر</strong> — کافی است فلش طلایی دور کاراکتر خود یا نقطه زرد نقشه کوچک را دنبال کنید!</p>`
+        );
+      });
+
+      document.getElementById('modal-close-x').addEventListener('click', hideModal);
+      document.getElementById('modal-ok-btn').addEventListener('click', hideModal);
+    }
+
+    // ============================================================================
+    // بازکردن دیالوگ، اجرای مینی‌گیم سبک و نمایش ۴ گزینه خنثی و بُرخورده
+    // ============================================================================
+    function openMissionDialog(mission) {
+      Game.dialogOpen = true;
+      Game.activeMission = mission;
+      Game.dialogAnswered = false;
+      Game.joyVec.x = 0;
+      Game.joyVec.y = 0;
+      Game.keys = {};
+      SFX.playOpenDialog();
+
+      document.getElementById('dlg-avatar').textContent = mission.avatar;
+      document.getElementById('dlg-npc-name').textContent = mission.npcName;
+      document.getElementById('dlg-npc-role').textContent = mission.npcRole;
+      document.getElementById('dlg-zone-tag').textContent = ZONES[mission.zone].shortName;
+      document.getElementById('dlg-case-title').textContent = mission.title;
+      document.getElementById('dlg-plaque').textContent = mission.plaque;
+      document.getElementById('dlg-dialogue').textContent = mission.dialogue;
+
+      document.getElementById('dlg-feedback').classList.add('hidden');
+      document.getElementById('dlg-clue-box').classList.add('hidden');
+
+      const shuffledOptions = fisherYatesShuffle(mission.options);
+      Game.renderedOptions = shuffledOptions;
+
+      const optionsWrapper = document.getElementById('dlg-options-wrapper');
+      const optionsList = document.getElementById('dlg-options-list');
+      optionsList.innerHTML = '';
+
+      const labels = ['الف', 'ب', 'ج', 'د'];
+      shuffledOptions.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mission-opt-btn btn-arcade w-full text-right p-3.5 rounded-xl bg-slate-800/90 hover:bg-slate-700/90 border border-slate-600 hover:border-amber-400/70 text-slate-100 flex items-start gap-2.5 transition-all';
+        btn.innerHTML = `
+          <span class="w-7 h-7 rounded-lg bg-slate-900 border border-slate-600 text-amber-300 font-black text-xs flex items-center justify-center shrink-0">${labels[idx]}</span>
+          <span class="flex-1 text-xs sm:text-sm font-semibold leading-relaxed">${opt.text}</span>
+        `;
+        btn.addEventListener('click', () => handleOptionPick(idx));
+        optionsList.appendChild(btn);
+      });
+
+      const mgContainer = document.getElementById('minigame-container');
+      if (mission.miniGame) {
+        Game.miniGameDone = false;
+        mgContainer.classList.remove('hidden');
+        optionsWrapper.classList.add('opacity-40', 'pointer-events-none');
+        setupMiniGame(mission.miniGame, () => {
+          Game.miniGameDone = true;
+          SFX.playMiniGameDone();
+          document.getElementById('minigame-badge').textContent = '✅ تکمیل شد';
+          document.getElementById('minigame-badge').className = 'px-2 py-0.5 rounded-full bg-emerald-500/25 text-emerald-300 text-[10px] font-black';
+          document.getElementById('dlg-clue-text').textContent = mission.miniGame.finding;
+          document.getElementById('dlg-clue-box').classList.remove('hidden');
+          optionsWrapper.classList.remove('opacity-40', 'pointer-events-none');
+        });
+      } else {
+        Game.miniGameDone = true;
+        mgContainer.classList.add('hidden');
+        optionsWrapper.classList.remove('opacity-40', 'pointer-events-none');
+      }
+
+      document.getElementById('inspection-modal').classList.remove('hidden');
+      startDialogTimer();
+    }
+
+    function setupMiniGame(mg, onComplete) {
+      const titleEl = document.getElementById('minigame-title');
+      const badgeEl = document.getElementById('minigame-badge');
+      const bodyEl = document.getElementById('minigame-body');
+      badgeEl.textContent = 'ابزار را اجرا کنید';
+      badgeEl.className = 'px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold';
+
+      let completed = false;
+      const finish = () => {
+        if (completed) return;
+        completed = true;
+        onComplete();
+      };
+
+      if (mg.type === 'laser_measure') {
+        titleEl.textContent = '📏 مینی‌گیم: متر لیزری کاداستر';
+        bodyEl.innerHTML = `
+          <p class="text-[11px] text-slate-300 mb-2">${mg.prompt}</p>
+          <div class="rounded-xl bg-slate-900 border border-emerald-500/30 p-3 space-y-2">
+            <div class="relative h-8 rounded-lg bg-slate-950 border border-slate-700 overflow-hidden flex items-center px-2">
+              <div id="mg-laser-beam" class="h-2 rounded-full bg-gradient-to-l from-red-500 to-amber-400 transition-all" style="width: 12%"></div>
+              <span id="mg-laser-val" class="absolute left-2 text-[11px] font-mono font-bold text-amber-300">0%</span>
+            </div>
+            <input id="mg-laser-slider" type="range" min="10" max="100" value="12"
+              class="w-full accent-emerald-400 cursor-pointer h-7" />
+          </div>
+        `;
+        const slider = document.getElementById('mg-laser-slider');
+        const beam = document.getElementById('mg-laser-beam');
+        const valEl = document.getElementById('mg-laser-val');
+        slider.addEventListener('input', () => {
+          const v = Number(slider.value);
+          beam.style.width = `${v}%`;
+          valEl.textContent = `${v}%`;
+          if (v >= 95) {
+            slider.disabled = true;
+            finish();
+          }
+        });
+      } else if (mg.type === 'uv_scanner') {
+        titleEl.textContent = '🔦 مینی‌گیم: اسکنر فرابنفش سند';
+        bodyEl.innerHTML = `
+          <p class="text-[11px] text-slate-300 mb-2">${mg.prompt}</p>
+          <div class="rounded-xl bg-slate-900 border border-sky-500/30 p-3 space-y-2">
+            <div class="flex items-center justify-between text-[11px] text-sky-300 font-bold">
+              <span>پیشرفت اسکن پرونده</span>
+              <span id="mg-scan-pct">۰٪</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+              <div id="mg-scan-bar" class="h-full bg-sky-400 transition-all duration-150" style="width: 0%"></div>
+            </div>
+            <button id="mg-scan-btn" type="button"
+              class="btn-arcade w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-black">
+              اسکن بخش بعدی سند (۳ بار لمس کنید) 🔦
+            </button>
+          </div>
+        `;
+        let hits = 0;
+        const btn = document.getElementById('mg-scan-btn');
+        btn.addEventListener('click', () => {
+          hits += 1;
+          const pct = Math.min(100, Math.round((hits / 3) * 100));
+          document.getElementById('mg-scan-bar').style.width = `${pct}%`;
+          document.getElementById('mg-scan-pct').textContent = `${toFa(pct)}٪`;
+          SFX.playTick();
+          if (hits >= 3) {
+            btn.disabled = true;
+            btn.textContent = 'اسکن کامل شد ✅';
+            btn.className = 'w-full py-2 rounded-xl bg-emerald-700/60 text-emerald-200 text-xs font-black';
+            finish();
+          }
+        });
+      } else {
+        titleEl.textContent = '📡 مینی‌گیم: استعلام آنی سامانه ثبت';
+        bodyEl.innerHTML = `
+          <p class="text-[11px] text-slate-300 mb-2">${mg.prompt}</p>
+          <button id="mg-query-btn" type="button"
+            class="btn-arcade w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-black shadow-lg">
+            اجرای استعلام آنی دفتر املاک و کاداستر 📡
+          </button>
+        `;
+        const btn = document.getElementById('mg-query-btn');
+        btn.addEventListener('click', () => {
+          btn.disabled = true;
+          btn.textContent = 'در حال استعلام از سرور ثبت... ⏳';
+          setTimeout(() => {
+            btn.textContent = 'استعلام با موفقیت دریافت شد ✅';
+            btn.className = 'w-full py-2.5 rounded-xl bg-emerald-800/70 text-emerald-200 text-xs font-black';
+            finish();
+          }, 420);
+        });
+      }
+    }
+
+    function startDialogTimer() {
+      clearInterval(Game.timerId);
+      Game.timeLeft = SECONDS_PER_MISSION;
+      updateDialogTimerUI();
+
+      Game.timerId = setInterval(() => {
+        if (Game.dialogAnswered || !Game.dialogOpen) {
+          clearInterval(Game.timerId);
+          return;
+        }
+        Game.timeLeft -= 1;
+        updateDialogTimerUI();
+        if (Game.timeLeft > 0 && Game.timeLeft <= 10) SFX.playTick();
+        if (Game.timeLeft <= 0) {
+          clearInterval(Game.timerId);
+          handleDialogTimeout();
+        }
+      }, 1000);
+    }
+
+    function updateDialogTimerUI() {
+      const txt = document.getElementById('dlg-timer-text');
+      const bar = document.getElementById('dlg-timer-bar');
+      const box = document.getElementById('dlg-timer-box');
+      txt.textContent = toFa(Game.timeLeft);
+      bar.style.width = `${Math.max(0, (Game.timeLeft / SECONDS_PER_MISSION) * 100)}%`;
+
+      if (Game.timeLeft <= 15) {
+        box.classList.add('border-red-500', 'text-red-400', 'urgent-timer');
+        bar.className = 'h-full bg-red-500 transition-all duration-1000 ease-linear';
+      } else {
+        box.classList.remove('border-red-500', 'text-red-400', 'urgent-timer');
+        bar.className = 'h-full bg-gradient-to-l from-emerald-400 to-amber-400 transition-all duration-1000 ease-linear';
+      }
+    }
+
+    function handleOptionPick(selectedIndex) {
+      if (Game.dialogAnswered || !Game.miniGameDone) return;
+      Game.dialogAnswered = true;
+      clearInterval(Game.timerId);
+
+      const m = Game.activeMission;
+      const chosen = Game.renderedOptions[selectedIndex];
+      const correct = Game.renderedOptions.find(o => o.isCorrect);
+      const isCorrect = Boolean(chosen && chosen.isCorrect);
+
+      SFX.playResult(isCorrect);
+
+      const btns = document.querySelectorAll('#dlg-options-list .mission-opt-btn');
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        const o = Game.renderedOptions[i];
+        if (o.isCorrect) {
+          b.className = 'w-full text-right p-3.5 rounded-xl bg-emerald-900/75 border-2 border-emerald-400 text-emerald-100 flex items-start gap-2.5';
+        } else if (i === selectedIndex) {
+          b.className = 'w-full text-right p-3.5 rounded-xl bg-red-900/75 border-2 border-red-400 text-red-100 flex items-start gap-2.5';
+        } else {
+          b.classList.add('opacity-45');
+        }
+      });
+
+      Game.completedCount += 1;
+      if (isCorrect) {
+        m.status = 'correct';
+        Game.correctCount += 1;
+      } else {
+        m.status = 'wrong';
+        Game.wrongCount += 1;
+        Game.lives = Math.max(0, Game.lives - 1);
+        Game.mistakes.push({
+          caseTitle: m.title,
+          plaque: m.plaque,
+          chosenText: chosen.text,
+          correctText: correct.text,
+          legalBasis: m.legalBasis
+        });
+      }
+
+      updateGameHUD();
+      showDialogFeedback(isCorrect, false, m.legalBasis);
+    }
+
+    function handleDialogTimeout() {
+      if (Game.dialogAnswered) return;
+      Game.dialogAnswered = true;
+      const m = Game.activeMission;
+      const correct = Game.renderedOptions.find(o => o.isCorrect);
+      SFX.playResult(false);
+
+      const btns = document.querySelectorAll('#dlg-options-list .mission-opt-btn');
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (Game.renderedOptions[i].isCorrect) {
+          b.className = 'w-full text-right p-3.5 rounded-xl bg-emerald-900/75 border-2 border-emerald-400 text-emerald-100 flex items-start gap-2.5';
+        } else {
+          b.classList.add('opacity-45');
+        }
+      });
+
+      Game.completedCount += 1;
+      m.status = 'wrong';
+      Game.wrongCount += 1;
+      Game.lives = Math.max(0, Game.lives - 1);
+      Game.mistakes.push({
+        caseTitle: m.title,
+        plaque: m.plaque,
+        chosenText: '⏱️ عدم تصمیم‌گیری در مهلت ۶۰ ثانیه‌ای (اتمام زمان بازرسی)',
+        correctText: correct.text,
+        legalBasis: m.legalBasis
+      });
+
+      updateGameHUD();
+      showDialogFeedback(false, true, m.legalBasis);
+    }
+
+    function showDialogFeedback(isCorrect, isTimeout, legalBasis) {
+      const fb = document.getElementById('dlg-feedback');
+      const emoji = document.getElementById('dlg-fb-emoji');
+      const title = document.getElementById('dlg-fb-title');
+      const witty = document.getElementById('dlg-fb-witty');
+      const legal = document.getElementById('dlg-fb-legal');
+      const closeBtn = document.getElementById('btn-close-dialog');
+
+      fb.classList.remove('hidden', 'bg-emerald-950/90', 'border-emerald-500/60', 'bg-red-950/90', 'border-red-500/60');
+      if (isCorrect) {
+        fb.classList.add('bg-emerald-950/90', 'border-emerald-500/60');
+        emoji.textContent = '🎯';
+        title.textContent = 'حکم ثبتی کاملاً درست بود!';
+        title.className = 'text-sm font-black text-emerald-300';
+        witty.textContent = WITTY_CORRECT[Math.floor(secureRandomFloat() * WITTY_CORRECT.length)];
+        witty.className = 'text-xs font-bold text-emerald-100 leading-relaxed';
+      } else {
+        fb.classList.add('bg-red-950/90', 'border-red-500/60');
+        emoji.textContent = isTimeout ? '⏰' : '🚨';
+        title.textContent = isTimeout ? 'زمان بازرسی تمام شد! (-۱ اعتبار)' : 'سوتی ثبتی ثبت شد! (-۱ اعتبار)';
+        title.className = 'text-sm font-black text-red-300';
+        const pool = isTimeout ? WITTY_TIMEOUT : WITTY_WRONG;
+        witty.textContent = pool[Math.floor(secureRandomFloat() * pool.length)];
+        witty.className = 'text-xs font-bold text-red-100 leading-relaxed';
+      }
+
+      legal.textContent = legalBasis;
+
+      const cameoPool = isCorrect ? KAZEMI_MODULE.correctCameos : KAZEMI_MODULE.wrongCameos;
+      document.getElementById('dlg-fb-kazemi-note').textContent =
+        cameoPool[Math.floor(secureRandomFloat() * cameoPool.length)];
+
+      const finished = Game.lives <= 0 || Game.completedCount >= Game.missions.length;
+      if (Game.lives <= 0) {
+        closeBtn.textContent = 'اعتبار حرفه‌ای تمام شد — مشاهده کارنامه نهایی 📋';
+      } else if (finished) {
+        closeBtn.textContent = 'پایان عملیات میدانی و دریافت کارنامه 🎓';
+      } else {
+        closeBtn.textContent = 'ادامه حرکت در نقشه به سمت مأموریت بعدی ←';
+      }
+
+      fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    document.getElementById('btn-close-dialog').addEventListener('click', () => {
+      document.getElementById('inspection-modal').classList.add('hidden');
+      Game.dialogOpen = false;
+      Game.activeMission = null;
+
+      if (Game.lives <= 0 || Game.completedCount >= Game.missions.length) {
+        finishOperation();
+      }
+    });
+
+    function updateGameHUD() {
+      document.getElementById('hud-progress').textContent = toFa(Game.completedCount);
+      document.getElementById('hud-total').textContent = toFa(Game.missions.length);
+      const livesEl = document.getElementById('hud-lives');
+      livesEl.innerHTML = '';
+      for (let i = 0; i < MAX_LIVES; i++) {
+        const sp = document.createElement('span');
+        sp.textContent = i < Game.lives ? '🏅' : '✖️';
+        sp.className = i < Game.lives ? '' : 'opacity-35 text-xs';
+        livesEl.appendChild(sp);
+      }
+    }
+
+    // ============================================================================
+    // ماژول اختصاصی دفتر وکالت دکتر طیب کاظمی (سوال‌های آماده کوتاه)
+    // ============================================================================
+    function openKazemiOffice() {
+      Game.dialogOpen = true;
+      Game.joyVec.x = 0;
+      Game.joyVec.y = 0;
+      Game.keys = {};
+      SFX.playOpenDialog();
+
+      document.getElementById('kazemi-welcome-toast').classList.add('hidden');
+      const listEl = document.getElementById('kazemi-questions-list');
+      listEl.innerHTML = '';
+
+      KAZEMI_MODULE.presetQuestions.forEach((item, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn-arcade w-full text-right px-3.5 py-2.5 rounded-xl bg-slate-800/90 hover:bg-indigo-950 border border-slate-600 hover:border-amber-400 text-slate-100 text-xs font-bold flex items-center gap-2 transition-all';
+        btn.innerHTML = `
+          <span class="w-6 h-6 rounded-lg bg-amber-400/20 text-amber-300 font-black text-[11px] flex items-center justify-center shrink-0">${toFa(idx + 1)}</span>
+          <span class="flex-1 leading-relaxed">${item.q}</span>
+        `;
+        btn.addEventListener('click', () => {
+          SFX.playMiniGameDone();
+          KAZEMI_MODULE.consultedCount += 1;
+          document.getElementById('kazemi-answer-text').textContent = item.a;
+          document.getElementById('kazemi-consult-badge').textContent = `مشاوره شماره ${toFa(KAZEMI_MODULE.consultedCount)} ✅`;
+          listEl.querySelectorAll('button').forEach(b => b.classList.remove('border-amber-400', 'bg-indigo-950'));
+          btn.classList.add('border-amber-400', 'bg-indigo-950');
+        });
+        listEl.appendChild(btn);
+      });
+
+      document.getElementById('kazemi-office-modal').classList.remove('hidden');
+    }
+
+    function closeKazemiOffice() {
+      document.getElementById('kazemi-office-modal').classList.add('hidden');
+      Game.dialogOpen = false;
+    }
+
+    function showKazemiWelcomeToast(studentName) {
+      const toast = document.getElementById('kazemi-welcome-toast');
+      document.getElementById('kazemi-toast-text').textContent =
+        `سلام ${studentName} جان! من همین بغلِ دفتر وکالتم ایستادم؛ هر وقت سوالی داشتی بیا پیشم، بعدش بزن به دل شهر!`;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 6500);
+    }
+
+    // ============================================================================
+    // ورود دانشجو، شروع عملیات و پایان بازی
+    // ============================================================================
+    async function handleLoginSubmit(e) {
+      e.preventDefault();
+      SFX.init();
+
+      const fullName = document.getElementById('input-fullname').value.trim();
+      const studentId = normalizeDigits(document.getElementById('input-studentid').value).replace(/\s+/g, '');
+
+      if (fullName.length < 3) {
+        showModal('خطای احراز هویت', 'لطفاً نام و نام خانوادگی کامل خود را وارد کنید.');
+        return;
+      }
+      if (!/^\d{5,15}$/.test(studentId)) {
+        showModal('شماره دانشجویی نامعتبر', 'شماره دانشجویی باید صرفاً شامل ارقام (۵ تا ۱۵ رقم) باشد.');
+        return;
+      }
+
+      const btn = document.getElementById('btn-start-game');
+      btn.disabled = true;
+      btn.classList.add('opacity-70');
+
+      try {
+        const res = await ApiClient.startSession(studentId, fullName);
+        if (res.locked && res.record) {
+          renderReportCard(res.record, true);
+          showScreen('screen-report');
+          return;
+        }
+
+        Game.studentId = studentId;
+        Game.fullName = fullName;
+        Game.trackingCode = res.record.trackingCode || generateTrackingCode(studentId);
+        Game.startedAt = res.record.startedAt || new Date().toISOString();
+        Game.missions = pickBalancedRandomMissions();
+        Game.lives = MAX_LIVES;
+        Game.completedCount = 0;
+        Game.correctCount = 0;
+        Game.wrongCount = 0;
+        Game.mistakes = [];
+        Game.player.x = 955;
+        Game.player.y = 708;
+        Game.camera.x = Game.player.x;
+        Game.camera.y = Game.player.y;
+        Game.active = true;
+        Game.dialogOpen = false;
+        KAZEMI_MODULE.consultedCount = 0;
+
+        updateGameHUD();
+        showScreen('screen-game');
+        showKazemiWelcomeToast(fullName);
+      } catch {
+        showModal('خطای ارتباط با سرور', 'لطفاً اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-70');
+      }
+    }
+
+    async function finishOperation() {
+      Game.active = false;
+      clearInterval(Game.timerId);
+
+      const unanswered = Game.missions.length - (Game.correctCount + Game.wrongCount);
+      if (unanswered > 0) Game.wrongCount += unanswered;
+
+      const completedAt = new Date().toISOString();
+      const durationSec = Math.max(1, Math.round((new Date(completedAt) - new Date(Game.startedAt)) / 1000));
+      const score = Number(((Game.correctCount / Game.missions.length) * 20).toFixed(1));
+
+      const finalRecord = {
+        studentId: Game.studentId,
+        fullName: Game.fullName,
+        startedAt: Game.startedAt,
+        completedAt,
+        durationSec,
+        score,
+        correctCount: Game.correctCount,
+        wrongCount: Game.wrongCount,
+        totalQuestions: Game.missions.length,
+        trackingCode: Game.trackingCode,
+        mistakes: Game.mistakes
+      };
+
+      await ApiClient.submitSession(finalRecord);
+      renderReportCard(finalRecord, false);
+      showScreen('screen-report');
+    }
+
+    function renderReportCard(record, wasLocked) {
+      document.getElementById('locked-banner').classList.toggle('hidden', !wasLocked);
+      document.getElementById('report-student-name').textContent = record.fullName;
+      document.getElementById('report-student-id').textContent = record.studentId;
+      document.getElementById('report-score').textContent = toFa(record.score);
+      document.getElementById('report-correct').textContent = toFa(record.correctCount);
+      document.getElementById('report-wrong').textContent = toFa(record.wrongCount);
+      document.getElementById('report-duration').textContent = toFa(formatDuration(record.durationSec));
+      document.getElementById('report-tracking-code').textContent = record.trackingCode || 'KAD-SAVED';
+
+      let rank = '';
+      if (record.score >= 18) rank = '👑 بازرس ویژه کل کشور! (بنگاه‌دارها با دیدن سایه شما فرار می‌کنند)';
+      else if (record.score >= 14) rank = '🎖️ کارشناس ارشد کاداستر و محافظ قسم‌خورده ماده ۲۲';
+      else if (record.score >= 10) rank = '🧭 مأمور تحدید حدودِ محتاط (فعلاً مهر و متر لیزری دستتان می‌ماند!)';
+      else rank = '🚨 خالق اسناد معارض! سریعاً قبل از جلسه بعدی به جزوه دکتر کاظمی پناه ببرید!';
+      document.getElementById('report-rank-badge').textContent = rank;
+
+      const kazemiVerdict = record.score >= 16
+        ? 'دکتر طیب کاظمی گفت: «دمت گرم! دفتر وکالت من همیشه به روت بازه، عالی کار کردی!»'
+        : record.score >= 10
+          ? 'دکتر طیب کاظمی گفت: «خوب بود، ولی یه دور دیگه جزوه رو بخون تا سوتیات صفر بشه!»'
+          : 'دکتر طیب کاظمی گفت: «بیا دفتر وکالت یه چای بخوریم و جزوه رو از اول با هم دوره کنیم!»';
+      document.getElementById('report-kazemi-verdict').textContent = kazemiVerdict;
+
+      const mistakes = Array.isArray(record.mistakes) ? record.mistakes : [];
+      document.getElementById('report-mistakes-count').textContent = `${toFa(mistakes.length)} مورد`;
+      const listEl = document.getElementById('report-mistakes-list');
+      listEl.innerHTML = '';
+
+      if (mistakes.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-xl bg-emerald-950/60 border border-emerald-500/40 p-4 text-center space-y-1">
+            <div class="text-3xl">🏆</div>
+            <div class="text-sm font-black text-emerald-300">صفر سوتی ثبتی! دقیق‌تر از مختصات UTM عمل کردید!</div>
+            <p class="text-xs text-emerald-100/80">حتی بزغاله عمو مراد هم به سلامت کارنامه شما شهادت می‌دهد.</p>
+          </div>
+        `;
+      } else {
+        mistakes.forEach((m, i) => {
+          const el = document.createElement('div');
+          el.className = 'rounded-xl bg-slate-950/80 border border-red-500/35 p-3.5 space-y-2';
+          el.innerHTML = `
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs sm:text-sm font-black text-amber-300">${toFa(i + 1)}. ${m.caseTitle}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 shrink-0">${m.plaque || ''}</span>
+            </div>
+            <div class="text-xs text-red-300 bg-red-950/40 border border-red-500/20 rounded-lg p-2 leading-relaxed">
+              <strong class="text-red-200">❌ سوتی ثبت‌شده شما:</strong> ${m.chosenText}
+            </div>
+            <div class="text-xs text-emerald-300 bg-emerald-950/40 border border-emerald-500/20 rounded-lg p-2 leading-relaxed">
+              <strong class="text-emerald-200">✅ پاسخ صحیح قانونی:</strong> ${m.correctText}
+            </div>
+            <div class="text-[11px] text-slate-300 leading-relaxed">
+              <strong class="text-amber-300">📚 مستند جزوه دکتر طیب کاظمی:</strong> ${m.legalBasis}
+            </div>
+          `;
+          listEl.appendChild(el);
+        });
+      }
+    }
+
+    document.getElementById('btn-copy-tracking').addEventListener('click', () => {
+      const code = document.getElementById('report-tracking-code').textContent.trim();
+      const ok = copyTextSafe(code);
+      showModal('کپی کد رهگیری', ok ? `کد رهگیری <strong class="font-mono text-amber-300">${code}</strong> کپی شد!` : 'لطفاً کد را به صورت دستی کپی کنید.');
+    });
+
+    // ============================================================================
+    // پنل مدیریت استاد (دکتر طیب کاظمی)
+    // ============================================================================
+    let adminRecordsCache = [];
+    let lastAttendanceResult = null;
+
+    function openAdminScreen() {
+      Game.active = false;
+      showScreen('screen-admin');
+      if (ApiClient.adminPassword) {
+        document.getElementById('admin-auth-box').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        refreshAdminRecords();
+      } else {
+        document.getElementById('admin-auth-box').classList.remove('hidden');
+        document.getElementById('admin-dashboard').classList.add('hidden');
+      }
+    }
+
+    document.getElementById('btn-open-admin').addEventListener('click', openAdminScreen);
+    document.getElementById('btn-back-from-admin-auth').addEventListener('click', () => showScreen('screen-login'));
+    document.getElementById('btn-admin-exit').addEventListener('click', () => showScreen('screen-login'));
+
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pass = document.getElementById('admin-password-input').value.trim();
+      try {
+        const res = await ApiClient.fetchAdminRecords(pass);
+        document.getElementById('admin-auth-box').classList.add('hidden');
+        document.getElementById('admin-dashboard').classList.remove('hidden');
+        adminRecordsCache = res.records || [];
+        document.getElementById('admin-connection-status').textContent = res.demoMode
+          ? 'حالت پیش‌نمایش محلی (با استقرار روی کلادفلر خودکار به KV زنده متصل می‌شود)'
+          : '🟢 متصل به اکسل آنلاین گوگل‌شیت (ذخیره و نمایش زنده)';
+        renderAdminLogs();
+      } catch {
+        showModal('خطای ورود استاد', 'رمز عبور اشتباه است. (رمز محیط تست: <code class="font-mono text-emerald-400">kazemi1405</code>)');
+      }
+    });
+
+    async function refreshAdminRecords() {
+      try {
+        const res = await ApiClient.fetchAdminRecords(ApiClient.adminPassword);
+        adminRecordsCache = res.records || [];
+        renderAdminLogs();
+      } catch {
+        showModal('خطا', 'بروزرسانی اطلاعات انجام نشد.');
+      }
+    }
+
+    document.getElementById('btn-admin-refresh').addEventListener('click', refreshAdminRecords);
+
+    document.querySelectorAll('.admin-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-admin-tab');
+        document.querySelectorAll('.admin-tab-btn').forEach(b => {
+          b.className = 'admin-tab-btn btn-arcade py-2.5 px-3 rounded-xl text-xs font-black bg-slate-800 text-slate-300 border border-slate-700';
+        });
+        btn.className = 'admin-tab-btn btn-arcade py-2.5 px-3 rounded-xl text-xs font-black bg-amber-400 text-slate-950';
+        ['logs', 'attendance', 'export', 'cloudflare'].forEach(t => {
+          document.getElementById(`admin-tab-${t}`).classList.toggle('hidden', t !== tab);
+        });
+      });
+    });
+
+    function renderAdminLogs() {
+      const q = normalizeDigits(document.getElementById('admin-search-input').value.trim().toLowerCase());
+      const list = adminRecordsCache.filter(r =>
+        (r.fullName || '').toLowerCase().includes(q) || String(r.studentId || '').includes(q)
+      );
+
+      const total = adminRecordsCache.length;
+      const avg = total ? (adminRecordsCache.reduce((s, r) => s + Number(r.score || 0), 0) / total).toFixed(1) : '0';
+      const max = total ? Math.max(...adminRecordsCache.map(r => Number(r.score || 0))) : 0;
+      const mistakesSum = adminRecordsCache.reduce((s, r) => s + (Array.isArray(r.mistakes) ? r.mistakes.length : 0), 0);
+
+      document.getElementById('kpi-total').textContent = toFa(total);
+      document.getElementById('kpi-avg').textContent = toFa(avg);
+      document.getElementById('kpi-max').textContent = toFa(max);
+      document.getElementById('kpi-mistakes').textContent = toFa(mistakesSum);
+
+      const tbody = document.getElementById('admin-logs-tbody');
+      tbody.innerHTML = '';
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400">رکوردی یافت نشد.</td></tr>';
+        return;
+      }
+
+      list.forEach(r => {
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-800/60 transition';
+        const col = r.score >= 16 ? 'text-emerald-400' : r.score >= 12 ? 'text-amber-300' : 'text-red-400';
+        tr.innerHTML = `
+          <td class="p-3 font-bold text-white whitespace-nowrap">${r.fullName || '—'}</td>
+          <td class="p-3 font-mono text-slate-300 whitespace-nowrap">${r.studentId}</td>
+          <td class="p-3 font-black ${col} whitespace-nowrap">${toFa(r.score)} / ۲۰</td>
+          <td class="p-3 whitespace-nowrap">
+            <span class="text-emerald-400 font-bold">${toFa(r.correctCount)}</span> /
+            <span class="text-red-400 font-bold">${toFa(r.wrongCount)}</span>
+          </td>
+          <td class="p-3 font-mono text-slate-300 whitespace-nowrap">${formatDuration(r.durationSec)}</td>
+          <td class="p-3 text-slate-400 whitespace-nowrap">${formatDateTimeFa(r.startedAt)}</td>
+          <td class="p-3 whitespace-nowrap flex items-center gap-1.5">
+            <button data-view-err="${r.studentId}" class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-[11px]">
+              سوتی‌ها (${toFa((r.mistakes || []).length)})
+            </button>
+            <button data-unlock-sid="${r.studentId}" class="px-2 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 font-bold text-[11px]">
+              بازگشایی قفل
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      tbody.querySelectorAll('[data-view-err]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const rec = adminRecordsCache.find(x => x.studentId === btn.getAttribute('data-view-err'));
+          if (!rec) return;
+          const ms = rec.mistakes || [];
+          const html = ms.length === 0
+            ? '<p class="text-emerald-400 font-bold">بدون هیچ سوتی ثبتی (عملکرد بی‌نقص!)</p>'
+            : ms.map((m, i) => `
+              <div class="mb-2.5 p-2.5 rounded-xl bg-slate-950 border border-slate-700 space-y-1">
+                <div class="font-bold text-amber-300">${i + 1}. ${m.caseTitle}</div>
+                <div class="text-red-300">❌ انتخاب: ${m.chosenText}</div>
+                <div class="text-emerald-300">✅ صحیح: ${m.correctText}</div>
+              </div>
+            `).join('');
+          showModal(`سوتی‌های ${rec.fullName} (${rec.studentId})`, html);
+        });
+      });
+
+      tbody.querySelectorAll('[data-unlock-sid]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const sid = btn.getAttribute('data-unlock-sid');
+          await ApiClient.unlockStudent(sid);
+          await refreshAdminRecords();
+          showModal('بازگشایی قفل', `قفل شماره دانشجویی <strong class="font-mono text-amber-300">${sid}</strong> باز شد.`);
+        });
+      });
+    }
+
+    document.getElementById('admin-search-input').addEventListener('input', renderAdminLogs);
+
+    function parseRoster(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const out = [];
+      const seen = new Set();
+      lines.forEach(line => {
+        const match = normalizeDigits(line).match(/\d{5,15}/);
+        if (match && !seen.has(match[0])) {
+          seen.add(match[0]);
+          const name = line.replace(/[0-9۰-۹٠-٩]+/g, '').replace(/[,،;\t\-|]+/g, ' ').trim();
+          out.push({ studentId: match[0], rosterName: name || '—' });
+        }
+      });
+      return out;
+    }
+
+    function compareAttendance() {
+      const roster = parseRoster(document.getElementById('roster-textarea').value);
+      if (roster.length === 0) {
+        showModal('لیست خالی است', 'لطفاً حداقل یک شماره دانشجویی معتبر وارد یا فایل آن را بارگذاری کنید.');
+        return;
+      }
+      const map = new Map();
+      adminRecordsCache.forEach(r => map.set(String(r.studentId), r));
+
+      const present = [];
+      const absent = [];
+      roster.forEach(item => {
+        const rec = map.get(item.studentId);
+        if (rec) present.push({ ...item, record: rec });
+        else absent.push(item);
+      });
+      adminRecordsCache.forEach(rec => {
+        if (!roster.some(x => x.studentId === String(rec.studentId))) {
+          present.push({ studentId: rec.studentId, rosterName: `${rec.fullName} (خارج از لیست)`, record: rec });
+        }
+      });
+
+      lastAttendanceResult = { present, absent };
+      document.getElementById('attendance-result-box').classList.remove('hidden');
+      document.getElementById('present-count-badge').textContent = toFa(present.length);
+      document.getElementById('absent-count-badge').textContent = toFa(absent.length);
+
+      document.getElementById('present-list').innerHTML = present.length === 0
+        ? '<li class="text-slate-400">هنوز کسی از این لیست وارد نشده است.</li>'
+        : present.map(p => `
+          <li class="flex items-center justify-between gap-2 p-2 rounded-lg bg-emerald-950/60 border border-emerald-500/25">
+            <div>
+              <div class="font-bold text-white">${p.record.fullName || p.rosterName}</div>
+              <div class="font-mono text-[11px] text-emerald-300">${p.studentId}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-200 font-black">نمره: ${toFa(p.record.score)}</span>
+          </li>
+        `).join('');
+
+      document.getElementById('absent-list').innerHTML = absent.length === 0
+        ? '<li class="text-emerald-300 font-bold">همه دانشجویان حاضر و شرکت کرده‌اند 🎉</li>'
+        : absent.map(a => `
+          <li class="flex items-center justify-between gap-2 p-2 rounded-lg bg-red-950/60 border border-red-500/25">
+            <div>
+              <div class="font-bold text-white">${a.rosterName}</div>
+              <div class="font-mono text-[11px] text-red-300">${a.studentId}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-red-500/20 text-red-200 font-bold">غایب</span>
+          </li>
+        `).join('');
+    }
+
+    document.getElementById('btn-compare-roster').addEventListener('click', compareAttendance);
+    document.getElementById('btn-load-sample-roster').addEventListener('click', () => {
+      document.getElementById('roster-textarea').value = [
+        '401100201, علی رضایی',
+        '401100202, مریم کریمی',
+        '401100203, حسین نادری',
+        '401100204, زهرا امینی',
+        '401100205, فاطمه محمدی'
+      ].join('\n');
+      compareAttendance();
+    });
+    document.getElementById('roster-file-input').addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById('roster-textarea').value = ev.target.result || '';
+        compareAttendance();
+      };
+      reader.readAsText(f, 'UTF-8');
+    });
+
+    function csvCell(v) {
+      return `"${String(v ?? '').replace(/"/g, '""')}"`;
+    }
+
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      const headers = ['شماره دانشجویی', 'نام و نام خانوادگی', 'وضعیت حضور', 'نمره از ۲۰', 'پاسخ درست', 'پاسخ غلط', 'مدت (ثانیه)', 'زمان شروع', 'زمان پایان', 'کد رهگیری', 'سوتی‌های ثبتی'];
+      const rows = [];
+      const seen = new Set();
+
+      adminRecordsCache.forEach(r => {
+        seen.add(String(r.studentId));
+        const errText = (r.mistakes || []).map(m => m.caseTitle).join(' | ') || 'بدون خطا';
+        rows.push([
+          r.studentId, r.fullName, 'حاضر', r.score, r.correctCount, r.wrongCount,
+          r.durationSec, formatDateTimeFa(r.startedAt), formatDateTimeFa(r.completedAt),
+          r.trackingCode || '', errText
+        ]);
+      });
+
+      if (lastAttendanceResult && lastAttendanceResult.absent) {
+        lastAttendanceResult.absent.forEach(a => {
+          if (!seen.has(a.studentId)) {
+            rows.push([a.studentId, a.rosterName, 'غایب', 0, 0, 0, 0, '—', '—', '—', 'غایب در عملیات']);
+          }
+        });
+      }
+
+      const csv = '\uFEFF' + [headers.map(csvCell).join(','), ...rows.map(r => r.map(csvCell).join(','))].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cadastre-rpg-report-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    });
+
+    // ============================================================================
+    // کد کامل Cloudflare Worker + KV آماده استقرار (worker.js)
+    // ============================================================================
+    const CLOUDFLARE_WORKER_CODE = `/**
+ * Cloudflare Worker Backend — ماجراهای بازرس کاداستر (عملیات میدانی حقوق ثبت)
+ * طراح و مدرس: دکتر طیب کاظمی
+ *
+ * تنظیمات داشبورد کلادفلر:
+ * 1. KV Namespace Binding با نام دقیق: KADASTRE_KV
+ * 2. Secret با نام: ADMIN_PASSWORD
+ */
+
+const INDEX_KEY = 'index:students';
+
+function corsHeaders(origin) {
+  return {
+    'Access-Control-Allow-Origin': origin || '*',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Password',
+    'Content-Type': 'application/json; charset=utf-8'
+  };
+}
+
+function jsonRes(data, status = 200, origin = '*') {
+  return new Response(JSON.stringify(data), { status, headers: corsHeaders(origin) });
+}
+
+function genCode(studentId) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const b = new Uint8Array(4);
+  crypto.getRandomValues(b);
+  let r = '';
+  for (let i = 0; i < 4; i++) r += chars[b[i] % chars.length];
+  return \`KAD-\${String(studentId).slice(-4).padStart(4, '0')}-\${r}\`;
+}
+
+async function getIndex(kv) {
+  const raw = await kv.get(INDEX_KEY);
+  try { return raw ? JSON.parse(raw) : []; } catch { return []; }
+}
+
+async function addIndex(kv, sid) {
+  const list = await getIndex(kv);
+  if (!list.includes(sid)) {
+    list.unshift(sid);
+    await kv.put(INDEX_KEY, JSON.stringify(list));
+  }
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    const origin = request.headers.get('Origin') || '*';
+    if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(origin) });
+
+    const kv = env.KADASTRE_KV;
+    if (!kv) return jsonRes({ error: 'KADASTRE_KV متصل نشده است.' }, 500, origin);
+    const adminPass = env.ADMIN_PASSWORD || 'kazemi1405';
+
+    // 1. شروع جلسه با قفل یک‌بار شرکت روی شماره دانشجویی و دستگاه
+    if (url.pathname === '/api/start' && request.method === 'POST') {
+      try {
+        const { studentId, fullName, deviceHash } = await request.json();
+        const sid = String(studentId || '').trim();
+        const name = String(fullName || '').trim();
+        const dev = String(deviceHash || '').trim();
+        if (!/^\\d{5,15}$/.test(sid) || name.length < 3) {
+          return jsonRes({ error: 'مشخصات ورودی نامعتبر است.' }, 400, origin);
+        }
+
+        const existing = await kv.get(\`student:\${sid}\`);
+        if (existing) return jsonRes({ locked: true, record: JSON.parse(existing) }, 200, origin);
+
+        if (dev) {
+          const prevSid = await kv.get(\`device:\${dev}\`);
+          if (prevSid) {
+            const devRec = await kv.get(\`student:\${prevSid}\`);
+            if (devRec) return jsonRes({ locked: true, record: JSON.parse(devRec) }, 200, origin);
+          }
+        }
+
+        const record = {
+          studentId: sid,
+          fullName: name,
+          deviceHash: dev,
+          status: 'in_progress',
+          startedAt: new Date().toISOString(),
+          completedAt: null,
+          durationSec: 0,
+          score: 0,
+          correctCount: 0,
+          wrongCount: 0,
+          totalQuestions: 10,
+          trackingCode: genCode(sid),
+          mistakes: []
+        };
+
+        await kv.put(\`student:\${sid}\`, JSON.stringify(record));
+        if (dev) await kv.put(\`device:\${dev}\`, sid);
+        await addIndex(kv, sid);
+
+        return jsonRes({ locked: false, record }, 200, origin);
+      } catch {
+        return jsonRes({ error: 'خطا در شروع جلسه.' }, 500, origin);
+      }
+    }
+
+    // 2. ثبت نهایی کارنامه و لیست سوتی‌ها
+    if (url.pathname === '/api/submit' && request.method === 'POST') {
+      try {
+        const body = await request.json();
+        const sid = String(body.studentId || '').trim();
+        if (!sid) return jsonRes({ error: 'شماره دانشجویی الزامی است.' }, 400, origin);
+
+        const prevRaw = await kv.get(\`student:\${sid}\`);
+        const prev = prevRaw ? JSON.parse(prevRaw) : {};
+        if (prev.status === 'completed') return jsonRes({ ok: true, record: prev }, 200, origin);
+
+        const updated = {
+          ...prev,
+          studentId: sid,
+          fullName: body.fullName || prev.fullName,
+          startedAt: prev.startedAt || body.startedAt,
+          completedAt: body.completedAt || new Date().toISOString(),
+          durationSec: Number(body.durationSec || 0),
+          score: Number(body.score || 0),
+          correctCount: Number(body.correctCount || 0),
+          wrongCount: Number(body.wrongCount || 0),
+          totalQuestions: Number(body.totalQuestions || 10),
+          trackingCode: prev.trackingCode || body.trackingCode || genCode(sid),
+          mistakes: Array.isArray(body.mistakes) ? body.mistakes : [],
+          status: 'completed'
+        };
+
+        await kv.put(\`student:\${sid}\`, JSON.stringify(updated));
+        await addIndex(kv, sid);
+        return jsonRes({ ok: true, record: updated }, 200, origin);
+      } catch {
+        return jsonRes({ error: 'خطا در ثبت کارنامه.' }, 500, origin);
+      }
+    }
+
+    // 3. لاگ کامل پنل استاد
+    if (url.pathname === '/api/admin/records' && request.method === 'GET') {
+      if ((request.headers.get('X-Admin-Password') || '') !== adminPass) {
+        return jsonRes({ error: 'عدم دسترسی.' }, 401, origin);
+      }
+      const ids = await getIndex(kv);
+      const records = (await Promise.all(ids.map(async id => {
+        const raw = await kv.get(\`student:\${id}\`);
+        return raw ? JSON.parse(raw) : null;
+      }))).filter(Boolean);
+      return jsonRes({ ok: true, records }, 200, origin);
+    }
+
+    // 4. بازگشایی قفل اضطراری یک دانشجو توسط استاد
+    if (url.pathname === '/api/admin/unlock' && request.method === 'POST') {
+      if ((request.headers.get('X-Admin-Password') || '') !== adminPass) {
+        return jsonRes({ error: 'عدم دسترسی.' }, 401, origin);
+      }
+      const { studentId } = await request.json();
+      const sid = String(studentId || '').trim();
+      const raw = await kv.get(\`student:\${sid}\`);
+      if (raw) {
+        const rec = JSON.parse(raw);
+        if (rec.deviceHash) await kv.delete(\`device:\${rec.deviceHash}\`);
+      }
+      await kv.delete(\`student:\${sid}\`);
+      const nextIdx = (await getIndex(kv)).filter(id => id !== sid);
+      await kv.put(INDEX_KEY, JSON.stringify(nextIdx));
+      return jsonRes({ ok: true }, 200, origin);
+    }
+
+    return jsonRes({ status: 'Cadastre RPG API Ready' }, 200, origin);
+  }
+};`;
+
+    // ============================================================================
+    // راه‌اندازی اولیه پس از بارگذاری کامل صفحه
+    // ============================================================================
+
+    // ============================================================================
+    // ماژول اتصال زنده به اکسل آنلاین گوگل‌شیت (تزریق‌شده توسط اسکریپت پایتون)
+    // ============================================================================
+    (function () {
+      'use strict';
+      const GOOGLE_SHEETS_WEBAPP_URL = 'https://script.google.com/macros/s/AKfycbzw9zGUiR3Z08r24P7b3zTyr_oTeq-SuSk7VPcYCVjWrHMYxlpugvdLRVJJB3LpfDQo/exec';
+
+      if (!GOOGLE_SHEETS_WEBAPP_URL) return;
+
+      async function gasPost(payload) {
+        // ارسال با text/plain باعث می‌شود مرورگر درخواست Preflight (OPTIONS) نزند و خطای CORS رخ ندهد
+        const res = await fetch(GOOGLE_SHEETS_WEBAPP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error('network_error');
+        return await res.json();
+      }
+
+      async function gasGet(params) {
+        const qs = new URLSearchParams(params).toString();
+        const res = await fetch(`${GOOGLE_SHEETS_WEBAPP_URL}?${qs}`, { method: 'GET' });
+        if (!res.ok) throw new Error('network_error');
+        return await res.json();
+      }
+
+      ApiClient.startSession = async function (studentId, fullName) {
+        const deviceHash = getDeviceHash();
+        try {
+          const data = await gasPost({
+            action: 'start',
+            studentId,
+            fullName,
+            deviceHash
+          });
+          if (data && data.record) {
+            if (data.locked) {
+              try { localStorage.setItem(LOCAL_LOCK_STORAGE_KEY, JSON.stringify(data.record)); } catch {}
+            }
+            return data;
+          }
+        } catch (err) {
+          console.warn('Google Sheets start fallback:', err);
+        }
+
+        // پشتیبان محلی در صورت قطعی لحظه‌ای اینترنت
+        const record = {
+          studentId,
+          fullName,
+          deviceHash,
+          status: 'in_progress',
+          startedAt: new Date().toISOString(),
+          completedAt: null,
+          durationSec: 0,
+          score: 0,
+          correctCount: 0,
+          wrongCount: 0,
+          totalQuestions: MISSIONS_PER_RUN,
+          trackingCode: generateTrackingCode(studentId),
+          mistakes: []
+        };
+        return { locked: false, record };
+      };
+
+      ApiClient.submitSession = async function (finalRecord) {
+        const payload = { ...finalRecord, deviceHash: getDeviceHash(), action: 'submit' };
+        try {
+          localStorage.setItem(LOCAL_LOCK_STORAGE_KEY, JSON.stringify(finalRecord));
+        } catch {}
+
+        try {
+          const data = await gasPost(payload);
+          if (data && data.ok) {
+            return { ok: true, record: data.record || finalRecord };
+          }
+        } catch (err) {
+          console.warn('Google Sheets submit error:', err);
+        }
+
+        const db = this.readDemoDb();
+        db.unshift({ ...finalRecord, status: 'completed' });
+        this.writeDemoDb(db);
+        return { ok: true, record: finalRecord };
+      };
+
+      ApiClient.fetchAdminRecords = async function (password) {
+        const data = await gasGet({ action: 'admin_records', password });
+        if (!data || data.error === 'unauthorized') {
+          throw new Error('unauthorized');
+        }
+        this.adminPassword = password;
+        return { records: data.records || [], demoMode: false };
+      };
+
+      ApiClient.unlockStudent = async function (studentId) {
+        await gasPost({
+          action: 'admin_unlock',
+          password: this.adminPassword,
+          studentId
+        });
+        try {
+          const lockRaw = localStorage.getItem(LOCAL_LOCK_STORAGE_KEY);
+          if (lockRaw && JSON.parse(lockRaw).studentId === studentId) {
+            localStorage.removeItem(LOCAL_LOCK_STORAGE_KEY);
+          }
+        } catch {}
+      };
+
+      console.log('✅ اتصال زنده به اکسل آنلاین گوگل‌شیت فعال شد.');
+    })();
+
+    window.onload = function () {
+      document.getElementById('login-witty-headline').textContent =
+        WITTY_HEADLINES[Math.floor(secureRandomFloat() * WITTY_HEADLINES.length)];
+
+      Game.canvas = document.getElementById('world-canvas');
+      Game.ctx = Game.canvas.getContext('2d');
+      Game.miniCanvas = document.getElementById('minimap-canvas');
+      Game.miniCtx = Game.miniCanvas.getContext('2d');
+
+      buildWorldDecorations();
+      resizeWorldCanvas();
+      window.addEventListener('resize', resizeWorldCanvas);
+      initControls();
+
+      // شروع حلقه انیمیشن پس از window.onload
+      Game.rafId = requestAnimationFrame(gameLoop);
+
+      // اتصال دکمه‌های قطع/وصل صدا
+      const toggleSound = () => {
+        SFX.enabled = !SFX.enabled;
+        const icon = SFX.enabled ? '🔊' : '🔇';
+        document.getElementById('btn-sound-global').textContent = icon;
+        document.getElementById('btn-sound-game').textContent = icon;
+      };
+      document.getElementById('btn-sound-global').addEventListener('click', toggleSound);
+      document.getElementById('btn-sound-game').addEventListener('click', toggleSound);
+
+      // نمایش و کپی کد Cloudflare Worker
+      document.getElementById('worker-code-display').textContent = CLOUDFLARE_WORKER_CODE;
+      document.getElementById('btn-copy-worker').addEventListener('click', () => {
+        const ok = copyTextSafe(CLOUDFLARE_WORKER_CODE);
+        showModal('کپی کد Worker', ok ? 'کد کامل <code class="font-mono text-emerald-400">worker.js</code> کپی شد!' : 'لطفاً به صورت دستی کپی کنید.');
+      });
+
+      // اتصال فرم ورود
+      document.getElementById('login-form').addEventListener('submit', handleLoginSubmit);
+
+      // تشخیص ورود مستقیم به پنل استاد
+      if (
+        window.location.pathname.endsWith('/admin') ||
+        window.location.hash === '#admin' ||
+        new URLSearchParams(window.location.search).get('admin') === '1'
+      ) {
+        openAdminScreen();
+      }
+    };
+  </script>
+</body>
+</html>
